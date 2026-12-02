@@ -1,0 +1,22 @@
+import { call, callNoArgs } from "@/lib/api";
+
+export const listFeed = call("bois_list_feed");
+export const createPost = call("bois_create_post");
+export const getPost = call("bois_get_post");
+export const listComments = call("bois_list_comments");
+export const addComment = call("bois_add_comment");
+export const react = call("bois_react");
+export const votePoll = call("bois_vote_poll");
+export const sharePost = call("bois_share_post");
+export const deletePost = call("bois_delete_post");
+export const reportContent = call("bois_report");
+export const searchAll = call("bois_search");
+export const listMine = callNoArgs("bois_list_mine");
+export const toggleFavorite = call("bois_toggle_favorite");
+export const listFavorites = callNoArgs("bois_list_favorites");
+export const toggleFollow = call("bois_toggle_follow");
+export const listFollows = callNoArgs("bois_list_follows");
+export const getCounts = callNoArgs("bois_counts");
+export const searchChill = call("bois_search_chill");
+export const untagMe = call("bois_untag_me");
+export const listTaggedMe = call("bois_list_tagged_me");

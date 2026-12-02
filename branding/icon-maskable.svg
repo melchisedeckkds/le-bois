@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#14110F"/><g transform="translate(154 154) scale(.7)"><defs>
+<clipPath id="L"><rect x="0" y="0" width="506" height="1024"/></clipPath>
+<clipPath id="R"><rect x="518" y="0" width="506" height="1024"/></clipPath>
+</defs>
+<g>
+<circle cx="512" cy="512" r="310" fill="#E8793A" clip-path="url(#L)"/>
+<g clip-path="url(#L)" fill="none" stroke="#14110F" stroke-opacity=".38" stroke-width="16">
+<circle cx="512" cy="512" r="232"/><circle cx="512" cy="512" r="154"/><circle cx="512" cy="512" r="76"/></g>
+<circle cx="512" cy="512" r="310" fill="#241D18" clip-path="url(#R)"/>
+<g clip-path="url(#R)" fill="none" stroke="#E8793A" stroke-width="20">
+<circle cx="512" cy="512" r="300"/></g>
+<g clip-path="url(#R)" fill="none" stroke="#E8793A" stroke-opacity=".55" stroke-width="12">
+<circle cx="512" cy="512" r="232"/><circle cx="512" cy="512" r="154"/></g>
+<g clip-path="url(#R)" fill="#14110F" stroke="#E8793A" stroke-width="10">
+<path d="M560 470 q50 -34 104 -4 q-14 46 -56 52 q-40 -2 -48 -48z"/>
+<path d="M684 462 q44 -26 90 6 q-12 44 -52 50 q-36 -4 -38 -56z"/></g>
+</g></g></svg>

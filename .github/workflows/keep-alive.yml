@@ -1,0 +1,10 @@
+name: Garder Supabase éveillé
+# Le plan gratuit met le projet en pause après 7 jours sans activité.
+on:
+  schedule: [{ cron: "0 6 */3 * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS "${{ secrets.SUPABASE_URL }}/auth/v1/health" -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
