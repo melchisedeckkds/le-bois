@@ -32,6 +32,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
         // Les appels Supabase (API, stockage) ne sont JAMAIS mis en cache : contenu privé.
         navigateFallbackDenylist: [/^\/api\//],
