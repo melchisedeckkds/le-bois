@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/AuthContext";
 import { isConfigured } from "@/lib/supabase";
+import { recoverFromStaleBuild } from "@/lib/chunkRecovery";
 import { getRouter } from "./router";
 import "./index.css";
 
@@ -18,6 +19,11 @@ function SetupScreen() {
     </div>
   );
 }
+
+// Pas de preventDefault : l'erreur doit remonter (elle est interceptée par l'écran « Mise à jour »).
+window.addEventListener("vite:preloadError", () => {
+  recoverFromStaleBuild();
+});
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
