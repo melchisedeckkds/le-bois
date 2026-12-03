@@ -1,6 +1,7 @@
 import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
+import InstallDialog from "@/components/InstallDialog";
 import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createRootRouteWithContext()({
@@ -10,6 +11,7 @@ export const Route = createRootRouteWithContext()({
     <>
       <HeadContent />
       <Outlet />
+      <InstallDialog />
       <Toaster />
     </>
   ),
