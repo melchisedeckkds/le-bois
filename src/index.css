@@ -154,6 +154,38 @@
     background-color: hsl(var(--mist));
   }
 
+  /* ── Comportement « vraie application » : ni zoom, ni rebond, ni sélection parasite ── */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: hsl(var(--background));
+  }
+  body {
+    overscroll-behavior: none;
+    touch-action: pan-x pan-y; /* défilement oui, pincement et double-tap pour zoomer non */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  /* Le texte des publications et les champs restent sélectionnables / copiables */
+  input, textarea, [contenteditable], .selectable, article p, article h1, article h2 {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* iOS zoome automatiquement dans un champ dont la police est < 16 px : on l'empêche */
+  input, textarea, select {
+    font-size: max(16px, 1em);
+    touch-action: manipulation;
+  }
+  img, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  button, a, [role="button"] { touch-action: manipulation; }
+  /* Rien ne dépasse à droite : plus de défilement horizontal parasite */
+  html, body, #root { max-width: 100%; overflow-x: clip; }
+
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }

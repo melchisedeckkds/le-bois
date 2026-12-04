@@ -6,7 +6,10 @@ import { AuthProvider } from "@/lib/AuthContext";
 import { isConfigured } from "@/lib/supabase";
 import { recoverFromStaleBuild } from "@/lib/chunkRecovery";
 import { getRouter } from "./router";
+import { initAppFeel } from "@/lib/appFeel";
 import "./index.css";
+
+initAppFeel();
 
 function SetupScreen() {
   return (
@@ -24,6 +27,11 @@ function SetupScreen() {
 window.addEventListener("vite:preloadError", () => {
   recoverFromStaleBuild();
 });
+
+// Certains hébergeurs / navigateurs ouvrent l'application sur /index.html : on revient à la racine avant le routage.
+if (/^\/index\.html?$/i.test(window.location.pathname)) {
+  window.history.replaceState(null, "", `/${window.location.search}${window.location.hash}`);
+}
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
