@@ -30,3 +30,10 @@ Garde-fous de confidentialité, tous vérifiés par les tests :
 - Droit de réponse : page « Bois où je suis tagué », commentaire avec badge, bouton « Me retirer » (le tag disparaît, pas le texte).
 - Anti-harcèlement : 10 bois avec tags par jour, 3 tags de la même personne par semaine, 120 recherches de pseudos par heure ; le signalement d'une personne taguée compte double et passe en priorité haute.
 - Suppression de compte : le pseudo est retiré de tous les tags.
+
+## Liens partagés et signaux en direct
+
+- `bois_share_preview` est la SEULE fonction exécutable sans connexion. Elle ne renvoie jamais de nom d'auteur ni de masque.
+- Confessions et ragots : aucun texte dans l'aperçu. Publications avec personnes taguées : aucun extrait. Contenu masqué/supprimé/inconnu : carte générale. Coins privés : nom caché.
+- Le jeton de partage n'est lié à aucun compte (`share_links` n'a pas de `user_id`).
+- Les signaux temps réel ne contiennent que `{type, id, pid}` : aucun contenu, aucun compte.

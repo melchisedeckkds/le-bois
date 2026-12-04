@@ -85,3 +85,17 @@ LE BOIS est une application web installable : aucun store, aucun APK. Condition 
 - **Ordinateur (Chrome / Edge)** : icône d'installation dans la barre d'adresse, ou le bouton du menu.
 Une fois installée, l'application s'ouvre en plein écran avec son icône, démarre sur `/bois` et se met à jour toute seule. Les données privées ne sont jamais mises en cache hors ligne.
 Changer l'icône : voir `docs/PROMPT_ICONE_GPT.md`.
+
+## 12. « Le site ne lit rien » : vérifier avant de toucher aux politiques RLS
+**Ne crée aucune politique RLS.** Les tables ont la RLS activée sans politique et sans aucun droit pour `anon`/`authenticated` : c'est voulu (le site passe uniquement par les fonctions `bois_*`). Ajouter des politiques ouvrirait un accès direct aux tables et casserait la confidentialité Chill/Mesquin.
+En cas de blocage, exécute `supabase/verify_and_repair.sql` dans le SQL Editor : il réapplique les droits d'exécution, recharge l'API et affiche un tableau où chaque ligne doit être « OK ». Causes fréquentes : utilisateur non connecté (les fonctions exigent une session), variables `VITE_*` absentes au moment du build, schéma API non rechargé, `public` absent de *Settings → API → Exposed schemas*.
+
+### Invitation automatique à installer
+Une boîte de dialogue « Installe LE BOIS » s'affiche 4 secondes après l'arrivée sur le site, une fois par session, tant que l'application n'est pas installée. Bouton « Télécharger l'application » (Android, ordinateur) ou mode d'emploi Partager → « Sur l'écran d'accueil » (iPhone). « Plus tard » la masque 3 jours ; un refus du navigateur la masque 7 jours. Code : `src/components/InstallDialog.jsx` (délais en haut du fichier).
+
+## Mise à jour : partage externe, direct, application fluide
+
+1. **Supabase → SQL Editor** : exécuter `supabase/migrations/0009_share_live.sql`, puis `supabase/verify_and_repair.sql` (tout doit être « OK »).
+2. **Supabase → Realtime** : vérifier que Realtime est activé (Project Settings → API / Realtime). Sans lui, l'application se rafraîchit toutes les 45 s et au retour sur l'écran.
+3. **Cloudflare Workers** : le dépôt contient `wrangler.jsonc` (nom `le-bois` : doit être identique au nom de ton Worker). La commande de déploiement doit être `npx wrangler deploy` (build : `npm run build`). Les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` doivent exister au moment du build.
+4. Test : ouvrir `https://<ton-site>/s/app` (aperçu général) ; coller un lien de partage dans WhatsApp pour voir sa carte.
