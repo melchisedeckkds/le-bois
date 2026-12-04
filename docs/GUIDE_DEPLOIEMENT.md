@@ -99,3 +99,16 @@ Une boîte de dialogue « Installe LE BOIS » s'affiche 4 secondes après l'arri
 2. **Supabase → Realtime** : vérifier que Realtime est activé (Project Settings → API / Realtime). Sans lui, l'application se rafraîchit toutes les 45 s et au retour sur l'écran.
 3. **Cloudflare Workers** : le dépôt contient `wrangler.jsonc` (nom `le-bois` : doit être identique au nom de ton Worker). La commande de déploiement doit être `npx wrangler deploy` (build : `npm run build`). Les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` doivent exister au moment du build.
 4. Test : ouvrir `https://<ton-site>/s/app` (aperçu général) ; coller un lien de partage dans WhatsApp pour voir sa carte.
+
+## « Inscription impossible » : envoi des e-mails (SMTP)
+
+Le serveur d'e-mails intégré de Supabase est réservé aux tests : il n'envoie qu'aux adresses de l'équipe du projet et très peu par heure. Pour que n'importe quel étudiant reçoive son code :
+1. **Supabase → Authentication → Providers → Email** : « Enable Email provider » ON ; « Confirm email » ON (recommandé).
+2. **Authentication → Sign In / Providers** : « Allow new users to sign up » ON.
+3. **Authentication → Emails → SMTP Settings → Enable custom SMTP** avec un service gratuit : Brevo (300 e-mails/jour), Resend (100/jour, domaine requis) ou Gmail (mot de passe d'application, ~500/jour). Renseigner hôte, port, identifiants, expéditeur.
+4. **Authentication → Emails → Templates → Confirm signup** : le message doit contenir `{{ .Token }}` (code à 6 chiffres).
+Dépannage rapide (pas idéal : plus de vérification d'adresse) : désactiver « Confirm email » ; l'inscription est alors immédiate.
+
+## Photos de profil
+
+Exécuter `supabase/migrations/0010_avatars.sql` : elle crée le bucket public `avatars` (JPEG ≤ 1 Mo). Si Supabase signale une erreur de stockage, créer le bucket à la main (Storage → New bucket → `avatars`, Public, 1 Mo, `image/jpeg`).
