@@ -612,6 +612,121 @@ await test("supprimer son compte retire son pseudo des tags", async () => {
   eq(rows.length, 0);
 });
 
+
+console.log("\nPartage externe et signaux en direct");
+await db.exec(`create schema if not exists realtime;
+  create table realtime.sent (payload jsonb, event text, topic text, is_private boolean);
+  create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+    returns void language sql as $$ insert into realtime.sent values (payload, event, topic, private) $$;`);
+const sh1 = await mkUser("sh1@test"), sh2 = await mkUser("sh2@test");
+await onboard(sh1, "sharer1"); await onboard(sh2, "sharer2");
+const SP = {};
+await test("liens de partage : un seul jeton par contenu, sans lien avec un compte", async () => {
+  await as(sh1);
+  SP.disc = await call("bois_create_post", { kind: "discussion", body: "Faut-il supprimer les cours du samedi à la fac ? Dites-moi franchement ce que vous en pensez.", identity: "chill" });
+  const a = await call("bois_create_share_link", { targetType: "post", targetId: SP.disc.id });
+  const b = await call("bois_create_share_link", { targetType: "post", targetId: SP.disc.id });
+  ok(a.token && a.token === b.token && a.token.length === 12, "jeton stable");
+  SP.discTok = a.token;
+  const cols = (await db.query(`select column_name from information_schema.columns where table_name='share_links'`)).rows.map((r) => r.column_name);
+  ok(!cols.includes("user_id"), "aucune colonne user_id");
+  await expectErr("bois_create_share_link", { targetType: "post", targetId: "00000000-0000-0000-0000-000000000000" }, "plus disponible");
+  await as(null);
+  await expectErr("bois_create_share_link", { targetType: "post", targetId: SP.disc.id }, "Connexion requise");
+});
+await test("aperçu : une discussion montre un extrait, jamais l'auteur", async () => {
+  const r = await call("bois_share_preview", { token: SP.discTok });
+  ok(r.ok && r.card === "discussion" && r.path === "/p/" + SP.disc.id, "carte et chemin");
+  ok(r.title.includes("supprimer les cours") && r.description.length > 20, "extrait présent");
+  ok(!JSON.stringify(r).includes("sharer1"), "aucun nom d'auteur");
+});
+await test("aperçu : confessions et ragots n'exposent AUCUN texte", async () => {
+  await as(sh1);
+  const c = await call("bois_create_post", { kind: "confession", body: "Je triche aux examens depuis deux ans", identity: "mesquin" });
+  const g = await call("bois_create_post", { kind: "ragot", body: "On dit que le doyen a vendu les sujets", identity: "mesquin" });
+  for (const [post, card] of [[c, "confession"], [g, "ragot"]]) {
+    const t = (await call("bois_create_share_link", { targetType: "post", targetId: post.id })).token;
+    const r = await call("bois_share_preview", { token: t });
+    ok(r.card === card, "carte " + card);
+    const txt = JSON.stringify(r).toLowerCase();
+    ok(!txt.includes("triche") && !txt.includes("doyen") && !txt.includes("bois_"), "texte et alias absents : " + txt);
+  }
+});
+await test("aperçu : un bois qui tague quelqu'un n'expose aucun extrait", async () => {
+  await as(sh1);
+  const tg = await call("bois_create_post", { kind: "discussion", body: "Alice a vraiment exagéré hier soir", identity: "chill", mentions: ["alice"] });
+  const t = (await call("bois_create_share_link", { targetType: "post", targetId: tg.id })).token;
+  const r = await call("bois_share_preview", { token: t });
+  ok(!JSON.stringify(r).toLowerCase().includes("exagéré") && !JSON.stringify(r).includes("alice"), "protégée : " + JSON.stringify(r));
+});
+await test("aperçu : sondage = question + options + votes ; question ; contenu retiré = aperçu générique", async () => {
+  await as(sh1);
+  const poll = await call("bois_create_post", { kind: "poll", body: "Pizza ou poulet DG ?", pollOptions: ["Pizza", "Poulet DG"], identity: "chill" });
+  const t = (await call("bois_create_share_link", { targetType: "post", targetId: poll.id })).token;
+  const r = await call("bois_share_preview", { token: t });
+  ok(r.card === "poll" && r.title.includes("Pizza ou poulet DG") && r.description.includes("Poulet DG"), JSON.stringify(r));
+  await db.query(`update public.posts set status='auto_hidden' where id=$1`, [poll.id]);
+  const hidden = await call("bois_share_preview", { token: t });
+  ok(hidden.ok === false && hidden.card === "app" && !JSON.stringify(hidden).includes("Pizza"), "générique");
+  await db.query(`update public.posts set status='visible' where id=$1`, [poll.id]);
+});
+await test("aperçu : tribunal et coins (public / privé)", async () => {
+  await as(sh2);
+  const trb = await call("bois_create_tribunal", { title: "Les cours en ligne", question: "Faut-il garder les cours en ligne ?", sideA: "Oui, gardons-les", sideB: "Non, retour en salle", description: "", format: "open", identity: "chill" });
+  const tid = trb.id ?? trb.tribunalId ?? trb.tribunal?.id;
+  const t1 = (await call("bois_create_share_link", { targetType: "tribunal", targetId: tid })).token;
+  const r1 = await call("bois_share_preview", { token: t1 });
+  ok(r1.card === "tribunal" && r1.title.includes("cours en ligne") && r1.description.includes("VS") && r1.path === "/tribunaux/" + tid, JSON.stringify(r1));
+  const pub = (await call("bois_create_group", { name: "Club Maths ENSPY", access: "public", identity: "chill", description: "Entraide en maths" })).groupId;
+  const prv = (await call("bois_create_group", { name: "Secret Des Anciens", access: "private", identity: "chill", description: "Très confidentiel" })).groupId;
+  const rp = await call("bois_share_preview", { token: (await call("bois_create_share_link", { targetType: "group", targetId: pub })).token });
+  ok(rp.title.includes("Club Maths ENSPY") && rp.description.includes("membre"), JSON.stringify(rp));
+  const rv = await call("bois_share_preview", { token: (await call("bois_create_share_link", { targetType: "group", targetId: prv })).token });
+  ok(!JSON.stringify(rv).includes("Secret") && !JSON.stringify(rv).includes("confidentiel"), "nom du coin privé caché");
+});
+await test("jeton inconnu ou « app » : aperçu générique, jamais d'erreur", async () => {
+  for (const token of ["app", "zzzzzzzzzzzz", "", "x".repeat(100)]) {
+    const r = await call("bois_share_preview", { token });
+    ok(r.ok === false && r.card === "app" && r.path === "/", token);
+  }
+});
+await test("anon : peut appeler l'aperçu public et RIEN d'autre", async () => {
+  await db.exec("set role anon");
+  try {
+    const r = await db.query(`select public.bois_share_preview('{"token":"app"}'::jsonb) as r`);
+    ok(r.rows[0].r.card === "app", "aperçu accessible");
+    let denied = 0;
+    for (const fn of ["bois_whoami()", "bois_create_share_link('{}'::jsonb)", "bois_list_feed('{}'::jsonb)"]) {
+      try { await db.query(`select public.${fn}`); } catch { denied++; }
+    }
+    ok(denied === 3, "les autres RPC restent fermées à anon");
+    let direct = false;
+    try { await db.query(`select * from public.share_links`); } catch { direct = true; }
+    ok(direct, "table share_links illisible");
+  } finally { await db.exec("reset role"); }
+});
+await test("signaux en direct : type + identifiants seulement, jamais de contenu ni de compte", async () => {
+  await db.query(`delete from realtime.sent`);
+  await as(sh2);
+  const po = await call("bois_create_post", { kind: "discussion", body: "SECRET-CONTENU-123", identity: "mesquin" });
+  await as(sh1);
+  await call("bois_react", { targetType: "post", targetId: po.id, reaction: "feu" });
+  await call("bois_add_comment", { postId: po.id, body: "SECRET-COMMENTAIRE-456", identity: "chill" });
+  const rows = (await db.query(`select * from realtime.sent`)).rows;
+  const kinds = new Set(rows.map((r) => r.payload.t));
+  ok(kinds.has("post") && kinds.has("comment"), "post + commentaire signalés : " + [...kinds]);
+  ok(rows.every((r) => r.topic === "bois:live" && r.event === "change" && r.is_private === false), "canal public dédié");
+  const dump = JSON.stringify(rows);
+  ok(!dump.includes("SECRET") && !dump.includes("sharer") && !dump.includes("Bois_"), "aucun contenu ni pseudo");
+  ok(rows.every((r) => Object.keys(r.payload).sort().join() === "id,pid,t"), "forme fixe");
+});
+await test("sans le module Realtime, les actions fonctionnent normalement", async () => {
+  await db.exec(`drop function realtime.send(jsonb, text, text, boolean)`);
+  await as(sh2);
+  const po = await call("bois_create_post", { kind: "discussion", body: "toujours ok", identity: "chill" });
+  ok(po.id, "publication sans Realtime");
+});
+
 console.log(`\n${passed} réussis, ${failed} échoués`);
 await db.close();
 process.exit(failed ? 1 : 0);
