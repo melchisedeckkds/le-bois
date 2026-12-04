@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:db": "node supabase/tests/run.mjs",
+    "test:worker": "node worker/test.mjs",
     "purge:media": "node scripts/purge-orphan-media.mjs",
     "icons": "node scripts/generate-icons.mjs"
   },

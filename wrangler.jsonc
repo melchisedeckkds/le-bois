@@ -1,12 +1,15 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nom = celui de ton Worker Cloudflare (le-bois → le-bois.<ton-compte>.workers.dev)
   "name": "le-bois",
-  "compatibility_date": "2026-11-29",
-  "observability": {
-    "enabled": true
-  },
+  "main": "worker/index.js",
+  "compatibility_date": "2025-01-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    // Toute adresse inconnue renvoie l'application (jamais de page d'erreur Cloudflare)
+    "not_found_handling": "single-page-application",
+    // Le Worker ne s'exécute que pour les liens partagés /s/… : le reste est servi gratuitement et directement
+    "run_worker_first": ["/s/*"]
+  },
+  "keep_vars": true
 }

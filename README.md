@@ -26,3 +26,5 @@ Mise en ligne complète : **[docs/GUIDE_DEPLOIEMENT.md](docs/GUIDE_DEPLOIEMENT.m
 Le navigateur n'accède à **aucune table** : il appelle uniquement des fonctions `bois_*` qui appliquent toutes les règles (âge, anti-PII, quotas, droits) et gardent le lien contenu → compte dans un schéma privé.
 
 Lire aussi : [analyse des bugs Base44](docs/ANALYSE_BASE44.md) · [sécurité](docs/SECURITE.md) · [limites](docs/LIMITES.md).
+
+> Partage externe (`/s/<jeton>`, Worker `worker/index.js`), mises à jour en direct (Realtime) et interface « application » : voir `docs/GUIDE_DEPLOIEMENT.md`.
