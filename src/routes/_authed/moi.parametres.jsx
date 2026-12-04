@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import AvatarPicker from "@/components/AvatarPicker";
 import { setPreferences, updateChill } from "@/lib/fn/identity";
 import { UNIVERSITES, VILLES } from "@/lib/constants";
 import { applyTheme } from "@/lib/session";
@@ -44,6 +45,13 @@ function SettingsPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const changeAvatar = async (avatarUrl) => {
+    await updateChill({ data: { ...form, avatarUrl } });
+    set("avatarUrl", avatarUrl);
+    await refresh();
+    toast.success(avatarUrl ? "Photo mise à jour." : "Photo retirée.");
   };
 
   const changeTheme = async (theme) => {
@@ -102,13 +110,16 @@ function SettingsPage() {
             rows={3}
             className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember"
           />
-          <label className="mt-3 block text-xs text-muted-foreground">Photo (URL)</label>
-          <input
+          <label className="mt-3 block text-xs text-muted-foreground">Photo de profil</label>
+          <AvatarPicker
             value={form.avatarUrl}
-            onChange={(event) => set("avatarUrl", event.target.value.slice(0, 500))}
-            placeholder="https://…"
-            className="mt-1 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-ember"
+            name={form.displayName}
+            handle={profile.chill_handle}
+            onChange={changeAvatar}
           />
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Visible avec ton identité Chill uniquement. Ton masque Mesquin n'a jamais de photo.
+          </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <div>
               <label className="block text-xs text-muted-foreground">Établissement</label>
