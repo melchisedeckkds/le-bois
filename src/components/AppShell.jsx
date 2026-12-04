@@ -5,9 +5,11 @@ import { Bell, Bookmark, Flame, HelpCircle, LogOut, Menu, Scale, Search, ShieldC
 import BrandMark from "@/components/BrandMark";
 import IdentitySheet from "@/components/IdentitySheet";
 import InstallButton from "@/components/InstallButton";
+import OfflineBanner from "@/components/OfflineBanner";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { unreadCount } from "@/lib/fn/notifications";
+import { useLiveUpdates } from "@/lib/live";
 import { useAuth } from "@/lib/AuthContext";
 import { activeIdentity, applyTheme } from "@/lib/session";
 import { useIdentity } from "@/lib/useIdentity";
@@ -49,6 +51,8 @@ export default function AppShell() {
     if (!isLoading && !profile) navigate({ to: "/onboarding", replace: true });
   }, [isLoading, profile, navigate]);
 
+  useLiveUpdates(!!profile);
+
   const { data: unread = 0 } = useQuery({
     queryKey: ["notifications", "unread"],
     queryFn: async () => (await unreadCount())?.count ?? 0,
@@ -57,8 +61,9 @@ export default function AppShell() {
   });
 
   return (
-    <div className="min-h-[100svh] bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+    <div className="min-h-[100dvh] bg-background">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
+        <OfflineBanner />
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4">
           <Link to="/bois" className="lg:hidden">
             <BrandMark size="sm" />

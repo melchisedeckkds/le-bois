@@ -1,19 +1,15 @@
-import { Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useAuth } from "@/lib/AuthContext";
 
-export function NotFound({ children }) {
-  return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-24 text-center">
-      <p className="text-6xl font-semibold tracking-tight">404</p>
-      <p className="text-muted-foreground">{children ?? "The page you are looking for does not exist."}</p>
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => window.history.back()}>
-          Go back
-        </Button>
-        <Button asChild>
-          <Link to="/">Start over</Link>
-        </Button>
-      </div>
-    </div>
-  );
+// Une adresse inconnue n'affiche plus jamais d'erreur : on emmène directement le visiteur au bon endroit
+// (le fil s'il est connecté, la page d'accueil sinon).
+export function NotFound() {
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoadingAuth } = useAuth();
+  useEffect(() => {
+    if (isLoadingAuth) return;
+    navigate({ to: isAuthenticated ? "/bois" : "/", replace: true });
+  }, [isLoadingAuth, isAuthenticated, navigate]);
+  return <div className="min-h-[100dvh] bg-background" />;
 }

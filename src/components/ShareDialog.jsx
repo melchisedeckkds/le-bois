@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ExternalShare from "@/components/ExternalShare";
 import { sharePost } from "@/lib/fn/posts";
 import { activeIdentity } from "@/lib/session";
 import { useIdentity } from "@/lib/useIdentity";
@@ -53,6 +54,9 @@ export default function ShareDialog({ open, onOpenChange, post, onShared }) {
         >
           {mutation.isPending ? "Partage…" : "Partager"}
         </button>
+        <div className="mt-5 border-t border-border pt-4">
+          <ExternalShare type="post" id={post.id} kind={post.kind} />
+        </div>
       </DialogContent>
     </Dialog>
   );

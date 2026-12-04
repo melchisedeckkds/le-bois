@@ -15,6 +15,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { KIND_LABELS, KIND_STYLES, REACTIONS } from "@/lib/constants";
 import { deletePost, react, toggleFavorite as toggleFavoriteFn, toggleFollow, untagMe } from "@/lib/fn/posts";
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { haptic } from "@/lib/appFeel";
 import { useIdentity } from "@/lib/useIdentity";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -52,6 +54,7 @@ export default function PostCard({ post, myReaction = null, myVote = null, mine 
   const reactionMutation = useMutation({
     mutationFn: (type) => react({ data: { targetType: "post", targetId: post.id, type } }),
     onSuccess: (result) => {
+      haptic();
       setTotal(result.total);
       setReaction(result.mine);
       onChanged?.();
@@ -257,6 +260,7 @@ export default function PostCard({ post, myReaction = null, myVote = null, mine 
           <Repeat2 className="h-4 w-4" strokeWidth={1.75} />
           {post.share_count || 0}
         </button>
+        <ShareLinkButton type="post" id={post.id} kind={post.kind} label="" className="ml-auto border-0 px-2" />
       </footer>
 
       <ReportDialog

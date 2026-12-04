@@ -1,10 +1,10 @@
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AtSign, ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/media";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { COMMUNITIES, FORMATS } from "@/lib/constants";
 import { switchIdentity } from "@/lib/fn/identity";
@@ -315,7 +315,7 @@ export default function Composer({ open, onOpenChange }) {
         type="button"
         disabled={publish.isPending || uploading}
         onClick={() => publish.mutate()}
-        className="h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
+        className="sticky bottom-0 z-10 mt-2 h-12 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground shadow-[0_-12px_16px_-8px_hsl(var(--background))] disabled:opacity-60"
       >
         {publish.isPending ? "Publication…" : "Fendre le bois"}
       </button>
@@ -324,14 +324,9 @@ export default function Composer({ open, onOpenChange }) {
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={(value) => (value ? onOpenChange(true) : close())}>
-        <DrawerContent className="max-h-[92svh] overflow-y-auto px-4 pb-6">
-          <DrawerHeader className="px-0 text-left">
-            <DrawerTitle className="font-heading text-lg">Que veux-tu fendre ?</DrawerTitle>
-          </DrawerHeader>
-          {content}
-        </DrawerContent>
-      </Drawer>
+      <BottomSheet open={open} onOpenChange={(value) => (value ? onOpenChange(true) : close())} title="Que veux-tu fendre ?">
+        {content}
+      </BottomSheet>
     );
   }
 
