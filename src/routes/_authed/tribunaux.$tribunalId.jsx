@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Scale, Vote } from "lucide-react";
 import { toast } from "sonner";
 import PersonaAvatar from "@/components/PersonaAvatar";
+import ShareLinkButton from "@/components/ShareLinkButton";
 import ArgumentComposer from "@/components/tribunaux/ArgumentComposer";
 import { castTribunalVote, getTribunal } from "@/lib/fn/tribunalActions";
 
@@ -87,7 +88,8 @@ function TribunalPage() {
         <Link to="/tribunaux" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
-        <h1 className="truncate font-heading text-lg font-semibold">Le tribunal</h1>
+        <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">Le tribunal</h1>
+        <ShareLinkButton type="tribunal" id={tribunalId} />
       </div>
 
       <div className="mx-4 rounded-2xl border border-border bg-card/50 p-4 sm:mx-0">

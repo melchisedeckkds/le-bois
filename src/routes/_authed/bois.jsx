@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { PenLine, Plus, Scale } from "lucide-react";
 import Composer from "@/components/Composer";
 import EmptyState from "@/components/EmptyState";
 import PostCard from "@/components/PostCard";
 import { listFeed } from "@/lib/fn/posts";
+import { clearFeedPending, feedGate, setFeedFrozen } from "@/lib/live";
 
 export const Route = createFileRoute("/_authed/bois")({
   component: FeedPage,
@@ -27,7 +28,30 @@ const RUBRIQUES = [
   { id: "express", label: "Bois Express" },
 ];
 
+function useNewPostsPill() {
+  const queryClient = useQueryClient();
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    feedGate.listeners.add(setPending);
+    const onScroll = () => setFeedFrozen(window.scrollY > 300);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      feedGate.listeners.delete(setPending);
+      window.removeEventListener("scroll", onScroll);
+      setFeedFrozen(false);
+    };
+  }, []);
+  const show = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setFeedFrozen(false);
+    clearFeedPending();
+    queryClient.invalidateQueries({ queryKey: ["feed"] });
+  };
+  return { pending, show };
+}
+
 function FeedPage() {
+  const newPosts = useNewPostsPill();
   const [filter, setFilter] = useState("pour-toi");
   const [kind, setKind] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
@@ -48,6 +72,15 @@ function FeedPage() {
 
   return (
     <div className="sm:px-2">
+      {newPosts.pending ? (
+        <button
+          type="button"
+          onClick={newPosts.show}
+          className="fixed left-1/2 top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 -translate-x-1/2 rounded-full bg-ember px-4 py-2 text-xs font-semibold text-primary-foreground shadow-lg active:scale-95"
+        >
+          ↑ Nouveau bois
+        </button>
+      ) : null}
       <header className="px-4 pb-3 pt-5 sm:px-2">
         <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Bois du jour</p>
         <h1 className="mt-1 font-heading text-2xl font-bold">Le Bois</h1>

@@ -1,3 +1,4 @@
+import ShareLinkButton from "@/components/ShareLinkButton";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -74,7 +75,8 @@ function GroupRoomPage() {
         <Link to="/coins" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
-        <h1 className="truncate font-heading text-lg font-semibold">{group.name}</h1>
+        <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">{group.name}</h1>
+        <ShareLinkButton type="group" id={groupId} />
       </div>
 
       <div className="mx-4 rounded-2xl border border-border bg-card/50 p-4 sm:mx-0">
