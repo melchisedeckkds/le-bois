@@ -727,6 +727,17 @@ await test("sans le module Realtime, les actions fonctionnent normalement", asyn
   ok(po.id, "publication sans Realtime");
 });
 
+console.log("\nPhoto de profil");
+await test("photo : adresse externe refusée, image du bucket avatars acceptée, valeur existante conservée", async () => {
+  await as(sh1);
+  const good = "https://abc.supabase.co/storage/v1/object/public/avatars/123e4567-e89b-12d3-a456-426614174000.jpg";
+  await expectErr("bois_update_chill", { displayName: "Sharer", avatarUrl: "https://evil.example/pixel.png" }, "galerie");
+  await expectErr("bois_update_chill", { displayName: "Sharer", avatarUrl: "https://abc.supabase.co/storage/v1/object/public/media/x.jpg" }, "galerie");
+  await call("bois_update_chill", { displayName: "Sharer", avatarUrl: good });
+  await call("bois_update_chill", { displayName: "Sharer 2", avatarUrl: good });
+  await call("bois_update_chill", { displayName: "Sharer 2", avatarUrl: "" });
+});
+
 console.log(`\n${passed} réussis, ${failed} échoués`);
 await db.close();
 process.exit(failed ? 1 : 0);
