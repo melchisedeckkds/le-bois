@@ -197,3 +197,30 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Discussion plein écran (messagerie) ── */
+.chat-screen {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vvt, 0px);
+  height: var(--vvh, 100dvh);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: hsl(var(--background));
+}
+@media (min-width: 1024px) {
+  .chat-screen {
+    position: relative;
+    inset: auto;
+    top: auto;
+    height: calc(100dvh - 3.5rem);
+    z-index: auto;
+    border-left: 1px solid hsl(var(--border));
+    border-right: 1px solid hsl(var(--border));
+  }
+}
+html.chat-open .chat-list { scroll-behavior: auto; }
+@keyframes chat-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 3px hsl(var(--ember) / 0.7); } }
+.chat-flash { animation: chat-flash 1.2s ease-out; }
