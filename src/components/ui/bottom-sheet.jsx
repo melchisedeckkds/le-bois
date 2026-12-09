@@ -1,12 +1,15 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 /**
- * Feuille plein écran pour les saisies sur mobile. Contrairement à un tiroir classique, sa hauteur suit la zone
- * réellement visible (clavier ouvert) : l'en-tête reste en haut, le contenu défile à l'intérieur, et le bouton
- * d'action reste toujours accessible. Fini l'écran qui glisse en laissant un vide.
+ * Feuille plein écran pour les saisies sur mobile.
+ *  - l'en-tête reste en haut, le contenu défile À L'INTÉRIEUR, le pied (bouton d'action) reste toujours visible ;
+ *  - la page derrière est figée : la feuille ne bouge pas quand on fait défiler ;
+ *  - la hauteur suit la zone réellement visible (clavier ouvert), voir --vvh / --vvt dans lib/appFeel.js.
  */
-export function BottomSheet({ open, onOpenChange, title, children }) {
+export function BottomSheet({ open, onOpenChange, title, children, footer }) {
+  useScrollLock(open);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -26,9 +29,20 @@ export function BottomSheet({ open, onOpenChange, title, children }) {
               <X className="h-5 w-5" />
             </DialogPrimitive.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[env(safe-area-inset-bottom,0px)]">
+          <div
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 [-webkit-overflow-scrolling:touch]"
+            style={footer ? undefined : { paddingBottom: "max(1rem, env(safe-area-inset-bottom, 0px))" }}
+          >
             {children}
           </div>
+          {footer ? (
+            <div
+              className="shrink-0 border-t border-border bg-background px-4 pt-3"
+              style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}
+            >
+              {footer}
+            </div>
+          ) : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
