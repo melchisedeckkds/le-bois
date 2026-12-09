@@ -36,11 +36,23 @@ export function initAppFeel() {
   // Hauteur et position réelles de la zone visible (clavier ouvert) : les fenêtres de saisie s'y calent.
   const vv = window.visualViewport;
   const root = document.documentElement;
-  const sync = () => {
-    root.style.setProperty("--vvh", `${vv ? vv.height : window.innerHeight}px`);
-    root.style.setProperty("--vvt", `${vv ? vv.offsetTop : 0}px`);
+  let frame = 0;
+  let lastH = -1;
+  let lastT = -1;
+  const apply = () => {
+    frame = 0;
+    const h = Math.round(vv ? vv.height : window.innerHeight);
+    const t = Math.max(0, Math.round(vv ? vv.offsetTop : 0));
+    if (h !== lastH) root.style.setProperty("--vvh", `${h}px`);
+    if (t !== lastT) root.style.setProperty("--vvt", `${t}px`);
+    lastH = h;
+    lastT = t;
   };
-  sync();
+  // une seule mise à jour par image : les fenêtres ne tremblent plus pendant le défilement ou l'ouverture du clavier
+  const sync = () => {
+    if (!frame) frame = requestAnimationFrame(apply);
+  };
+  apply();
   vv?.addEventListener("resize", sync);
   vv?.addEventListener("scroll", sync);
   window.addEventListener("orientationchange", sync);

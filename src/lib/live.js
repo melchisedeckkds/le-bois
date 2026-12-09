@@ -30,7 +30,7 @@ function keysFor(signal) {
   const keys = [["counts"], ["notifications"]];
   if (t === "post") keys.push(["feed"], ["post", id], ["mine"], ["tagged"], ["favorites"]);
   if (t === "comment") keys.push(["comments", pid], ["post", pid], ["feed"]);
-  if (t === "message") keys.push(["conversation", pid], ["coins"]);
+  if (t === "message") keys.push(["chat", pid], ["conversation", pid], ["coin"], ["coins"], ["unread-messages"]);
   if (t === "tribunal") keys.push(["tribunaux"], ["tribunal", id]);
   if (t === "argument") keys.push(["tribunal", pid], ["tribunaux"]);
   return keys;
@@ -65,7 +65,7 @@ export function useLiveUpdates(enabled) {
       .on("broadcast", { event: "change" }, ({ payload }) => queue(keysFor(payload)))
       .subscribe();
 
-    const everything = () => queue([["feed"], ["post"], ["comments"], ["conversation"], ["coin"], ["coins"], ["tribunal"], ["tribunaux"], ["counts"], ["notifications"]]);
+    const everything = () => queue([["feed"], ["post"], ["comments"], ["conversation"], ["coin"], ["coins"], ["chat"], ["unread-messages"], ["tribunal"], ["tribunaux"], ["counts"], ["notifications"]]);
     const onVisible = () => document.visibilityState === "visible" && everything();
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", everything);
