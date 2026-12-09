@@ -6,6 +6,7 @@ import { ArrowLeft, LogOut, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import GroupAdminPanel from "@/components/coins/GroupAdminPanel";
 import GroupChat from "@/components/coins/GroupChat";
+import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import { getGroupRoom, joinGroup, leaveGroup } from "@/lib/fn/groups";
 import { activeIdentity } from "@/lib/session";
@@ -20,6 +21,7 @@ const ACCESS_LABEL = { public: "Public", restricted: "Sur demande", private: "Pr
 
 function GroupRoomPage() {
   const { groupId } = Route.useParams();
+  const [infoOpen, setInfoOpen] = useState(false);
   const { profile } = useIdentity();
   const identity = activeIdentity(profile);
 
@@ -28,8 +30,8 @@ function GroupRoomPage() {
 
   const roomQuery = useQuery({
     queryKey: ["coin", groupId],
-    queryFn: () => getGroupRoom({ data: { groupId } }),
-    refetchInterval: 6000,
+    queryFn: () => getGroupRoom({ data: { groupId, noMessages: true } }),
+    refetchInterval: 15000,
   });
 
   const join = useMutation({
@@ -66,28 +68,16 @@ function GroupRoomPage() {
     );
   }
 
-  const { group, membership, members, messages, locked, role, pending, inviteCode, canModerate } = roomQuery.data;
+  const { group, membership, members, locked, role, pending, inviteCode, canModerate, conversationId } = roomQuery.data;
   const active = membership === "active";
 
-  return (
-    <div className="pb-6 sm:px-2">
-      <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
-        <Link to="/coins" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">{group.name}</h1>
-        <ShareLinkButton type="group" id={groupId} />
-      </div>
-
-      <div className="mx-4 rounded-2xl border border-border bg-card/50 p-4 sm:mx-0">
+  const info = (
+    <>
+      <div className="rounded-2xl border border-border bg-card/50 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              {group.category || "Campus"}
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {group.description || "Pas de description."}
-            </p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{group.category || "Campus"}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{group.description || "Pas de description."}</p>
           </div>
           <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
             {ACCESS_LABEL[group.access] || group.access}
@@ -167,27 +157,54 @@ function GroupRoomPage() {
           onChanged={() => roomQuery.refetch()}
         />
       ) : null}
+    </>
+  );
 
-      <div className="mx-4 mt-4 sm:mx-0">
-        {active ? (
-          <GroupChat
-            groupId={groupId}
-            messages={messages || []}
-            identity={identity}
-            onSent={() => roomQuery.refetch()}
-          />
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border bg-card/40 px-6 py-10 text-center">
-            <p className="font-heading text-sm font-semibold">La conversation est réservée aux membres</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {membership === "pending"
-                ? "Ton accès sera ouvert dès que l’admin du coin valide."
-                : locked
-                  ? "Ce coin est privé : entre le code d’invitation reçu pour le rejoindre."
-                  : "Rejoins le coin pour lire et écrire."}
-            </p>
+  // Membre : discussion plein écran façon WhatsApp ; les infos du coin s'ouvrent en touchant le titre.
+  if (active && conversationId) {
+    return (
+      <>
+        <GroupChat
+          group={group}
+          conversationId={conversationId}
+          members={members || []}
+          identity={identity}
+          onOpenInfo={() => setInfoOpen(true)}
+          menuItems={[{ label: "Infos du coin", onClick: () => setInfoOpen(true) }]}
+        />
+        <ResponsiveSheet open={infoOpen} onOpenChange={setInfoOpen} title={group.name} className="max-w-lg">
+          <div className="space-y-4">
+            {info}
+            <div className="flex justify-end">
+              <ShareLinkButton type="group" id={groupId} />
+            </div>
           </div>
-        )}
+        </ResponsiveSheet>
+      </>
+    );
+  }
+
+  return (
+    <div className="pb-6 sm:px-2">
+      <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
+        <Link to="/coins" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">{group.name}</h1>
+        <ShareLinkButton type="group" id={groupId} />
+      </div>
+      <div className="mx-4 space-y-4 sm:mx-0">
+        {info}
+        <div className="rounded-2xl border border-dashed border-border bg-card/40 px-6 py-10 text-center">
+          <p className="font-heading text-sm font-semibold">La conversation est réservée aux membres</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {membership === "pending"
+              ? "Ton accès sera ouvert dès que l’admin du coin valide."
+              : locked
+                ? "Ce coin est privé : entre le code d’invitation reçu pour le rejoindre."
+                : "Rejoins le coin pour lire et écrire."}
+          </p>
+        </div>
       </div>
     </div>
   );

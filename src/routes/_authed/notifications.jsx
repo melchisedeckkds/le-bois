@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { AtSign, Bell, Flame, MailPlus, MessageSquare, ShieldAlert, Sparkles, Users } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
+import PushCard from "@/components/PushCard";
 import { listNotifications, markRead } from "@/lib/fn/notifications";
 
 export const Route = createFileRoute("/_authed/notifications")({
@@ -18,6 +19,7 @@ const ICONS = {
   sanction: ShieldAlert,
   welcome: Sparkles,
   mention: AtSign,
+  mention_msg: AtSign,
   dm: MailPlus,
   dm_accepted: MailPlus,
   join_request: Users,
@@ -70,6 +72,7 @@ function NotificationsPage() {
       </header>
 
       <div className="px-4 pb-6 sm:px-2">
+        <PushCard className="mb-4" />
         {isLoading ? (
           <div className="space-y-2">
             {[0, 1, 2, 3].map((row) => (

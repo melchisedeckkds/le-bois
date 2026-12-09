@@ -11,6 +11,7 @@ import { joinGroup } from "@/lib/fn/groups";
 import { startDirect } from "@/lib/fn/messages";
 import { activeIdentity } from "@/lib/session";
 import { useIdentity } from "@/lib/useIdentity";
+import { shortTime, UnreadPill } from "@/components/coins/GroupCard";
 
 export const Route = createFileRoute("/_authed/coins/")({
   component: CoinsPage,
@@ -115,12 +116,17 @@ function CoinsPage() {
                     >
                       <MessageCircle className="h-5 w-5 shrink-0 text-ember" strokeWidth={1.75} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">@{c.title}</span>
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className={`truncate text-sm ${c.unread ? "font-bold" : "font-semibold"}`}>@{c.title}</span>
+                          <span className={`shrink-0 text-[11px] ${c.unread ? "text-ember" : "text-muted-foreground"}`}>
+                            {c.last_at && c.last_preview ? shortTime(c.last_at) : ""}
+                          </span>
+                        </span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {c.incoming ? "Demande de conversation" : c.last_preview || "Aucun message"}
                         </span>
                       </span>
-                      {c.incoming ? <span className="h-2.5 w-2.5 rounded-full bg-ember" /> : null}
+                      {c.unread ? <UnreadPill count={c.unread} muted={c.muted} /> : c.incoming ? <span className="h-2.5 w-2.5 rounded-full bg-ember" /> : null}
                     </Link>
                   </li>
                 ))}

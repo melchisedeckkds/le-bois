@@ -1,3 +1,4 @@
+import PushCard from "@/components/PushCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -185,6 +186,8 @@ function SettingsPage() {
             Cela n’empêche pas quelqu’un d’écrire ton nom dans un texte : pour cela, utilise « Signaler ».
           </p>
         </section>
+
+        <PushCard />
 
         <section className="rounded-2xl border border-border bg-card/50 p-4">
           <h2 className="font-heading text-sm font-semibold">Apparence</h2>
