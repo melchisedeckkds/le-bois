@@ -1,0 +1,3 @@
+Ce dossier = les fichiers MIS A JOUR de LE BOIS, aux chemins exacts de ton depot GitHub
+(src/, public/, supabase/, vite.config.js). Copie-les par-dessus ton depot (etape 6 du guide).
+Lis d'abord _GUIDE_ET_OUTILS/GUIDE_MISE_A_JOUR.md (SQL, cles, fonction d'envoi: etapes 1 a 5).
