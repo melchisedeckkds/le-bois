@@ -53,6 +53,8 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
+        // Notifications sur le téléphone : gestionnaires « push » et « clic » (public/push-sw.js)
+        importScripts: ["push-sw.js"],
         cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
         // Les appels Supabase (API, stockage) ne sont JAMAIS mis en cache : contenu privé.
