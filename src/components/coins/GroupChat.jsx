@@ -1,15 +1,22 @@
 import ChatBox from "@/components/coins/ChatBox";
 import { sendGroupMessage } from "@/lib/fn/messages";
 
-export default function GroupChat({ groupId, messages = [], identity, onSent }) {
+/** Discussion d'un coin (membre actif). */
+export default function GroupChat({ group, conversationId, members = [], identity, onOpenInfo, menuItems }) {
   return (
     <ChatBox
-      messages={messages}
+      conversationId={conversationId}
+      kind="group"
+      me={identity}
+      title={group.name}
+      subtitle={`${group.member_count || 1} membre${(group.member_count || 1) === 1 ? "" : "s"} · touche pour les infos`}
+      onTitleClick={onOpenInfo}
+      menuItems={menuItems}
+      members={members}
       emptyText="Personne n’a encore parlé. Ouvre le coin."
       placeholder="Un mot pour le coin…"
       label={`Tu écris en ${identity.kind === "mesquin" ? `Mesquin · ${identity.handle}` : `Chill · @${identity.handle}`}`}
-      onSend={(body) => sendGroupMessage({ data: { groupId, body, identity: identity.kind } })}
-      onSent={onSent}
+      onSend={({ body, replyTo }) => sendGroupMessage({ data: { groupId: group.id, body, replyTo, identity: identity.kind } })}
     />
   );
 }

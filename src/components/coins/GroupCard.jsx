@@ -1,5 +1,28 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, ShieldCheck, Users } from "lucide-react";
+import { format, isToday, isYesterday } from "date-fns";
+import { fr } from "date-fns/locale";
+import { BellOff, Lock, ShieldCheck, Users } from "lucide-react";
+
+/** Heure du jour, « Hier » ou date courte (comme la liste des discussions WhatsApp). */
+export function shortTime(value) {
+  const d = new Date(value);
+  if (isToday(d)) return format(d, "HH:mm");
+  if (isYesterday(d)) return "Hier";
+  return format(d, "dd/MM/yy", { locale: fr });
+}
+
+/** Pastille du nombre de messages non lus (grise si la discussion est en sourdine). */
+export function UnreadPill({ count, muted = false }) {
+  return (
+    <span
+      className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-semibold ${
+        muted ? "bg-muted-foreground/40 text-background" : "bg-ember text-primary-foreground"
+      }`}
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
 
 const ACCESS = {
   public: { label: "Public", style: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" },
@@ -27,7 +50,13 @@ export default function GroupCard({ group, onJoin, joining = false }) {
         </span>
       </div>
 
-      {group.description ? (
+      {group.membership === "active" && group.last_preview ? (
+        <p className={`mt-2 flex items-center gap-1.5 truncate text-sm ${group.unread ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+          {group.muted ? <BellOff className="h-3.5 w-3.5 shrink-0" /> : null}
+          <span className="truncate">{group.last_preview}</span>
+          {group.last_at ? <span className="ml-auto shrink-0 text-[11px] font-normal text-muted-foreground">{shortTime(group.last_at)}</span> : null}
+        </p>
+      ) : group.description ? (
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{group.description}</p>
       ) : null}
 
@@ -44,13 +73,16 @@ export default function GroupCard({ group, onJoin, joining = false }) {
         </span>
 
         {group.membership === "active" ? (
-          <Link
-            to="/coins/$groupId"
-            params={{ groupId: group.id }}
-            className="h-9 rounded-lg bg-ember px-3 text-xs font-semibold leading-9 text-primary-foreground"
-          >
-            Entrer
-          </Link>
+          <span className="flex items-center gap-2">
+            {group.unread ? <UnreadPill count={group.unread} muted={group.muted} /> : null}
+            <Link
+              to="/coins/$groupId"
+              params={{ groupId: group.id }}
+              className="h-9 rounded-lg bg-ember px-3 text-xs font-semibold leading-9 text-primary-foreground"
+            >
+              Entrer
+            </Link>
+          </span>
         ) : pending ? (
           <span className="text-xs text-amber-300">Demande envoyée</span>
         ) : onJoin ? (
