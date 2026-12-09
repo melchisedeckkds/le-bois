@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import { REPORT_REASONS } from "@/lib/constants";
 import { reportContent } from "@/lib/fn/posts";
 
@@ -21,41 +21,42 @@ export default function ReportDialog({ open, onOpenChange, targetType = "post", 
   });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="font-heading text-lg">Signaler</DialogTitle>
-        </DialogHeader>
-        <p className="text-sm text-muted-foreground">
-          La modération voit le contenu et le pseudo, jamais ton identité. Les cas graves passent en priorité.
-        </p>
-        <select
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          className="mt-3 h-11 w-full rounded-lg border border-border bg-background px-2 text-sm outline-none"
-        >
-          {REPORT_REASONS.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-        <textarea
-          value={details}
-          onChange={(event) => setDetails(event.target.value.slice(0, 500))}
-          rows={3}
-          placeholder="Précise si tu veux (facultatif)."
-          className="mt-3 w-full rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember"
-        />
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Signaler"
+      footer={
         <button
           type="button"
           disabled={mutation.isPending}
           onClick={() => mutation.mutate()}
-          className="mt-4 h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          className="h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
           {mutation.isPending ? "Envoi…" : "Envoyer le signalement"}
         </button>
-      </DialogContent>
-    </Dialog>
+      }
+    >
+      <p className="text-sm text-muted-foreground">
+        La modération voit le contenu et le pseudo, jamais ton identité. Les cas graves passent en priorité.
+      </p>
+      <select
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        className="mt-3 h-11 w-full rounded-lg border border-border bg-background px-2 text-sm outline-none"
+      >
+        {REPORT_REASONS.map((item) => (
+          <option key={item.value} value={item.value}>
+            {item.label}
+          </option>
+        ))}
+      </select>
+      <textarea
+        value={details}
+        onChange={(event) => setDetails(event.target.value.slice(0, 500))}
+        rows={3}
+        placeholder="Précise si tu veux (facultatif)."
+        className="mt-3 w-full rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember"
+      />
+    </ResponsiveSheet>
   );
 }

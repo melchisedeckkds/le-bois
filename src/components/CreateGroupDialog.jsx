@@ -2,9 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { useIsMobile } from "@/hooks/use-mobile";
+import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import { createGroup } from "@/lib/fn/groups";
 import { activeIdentity } from "@/lib/session";
 import { useIdentity } from "@/lib/useIdentity";
@@ -17,7 +15,6 @@ const ACCESS = [
 ];
 
 export default function CreateGroupDialog({ open, onOpenChange }) {
-  const isMobile = useIsMobile();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { profile } = useIdentity();
@@ -90,38 +87,23 @@ export default function CreateGroupDialog({ open, onOpenChange }) {
       <p className="text-xs text-muted-foreground">
         Tu ouvres ce coin en {identity.kind === "mesquin" ? `Mesquin (${identity.handle})` : `Chill (@${identity.handle})`}.
       </p>
-      <button
-        type="button"
-        disabled={mutation.isPending || form.name.trim().length < 3}
-        onClick={() => mutation.mutate()}
-        className="h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
-      >
-        {mutation.isPending ? "Ouverture…" : "Ouvrir le coin"}
-      </button>
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="max-h-[92svh] overflow-y-auto px-4 pb-6">
-          <DrawerHeader className="px-0 text-left">
-            <DrawerTitle className="font-heading text-lg">Ouvrir un coin</DrawerTitle>
-          </DrawerHeader>
-          {content}
-        </DrawerContent>
-      </Drawer>
-    );
-  }
+  const footer = (
+    <button
+      type="button"
+      disabled={mutation.isPending || form.name.trim().length < 3}
+      onClick={() => mutation.mutate()}
+      className="h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
+    >
+      {mutation.isPending ? "Ouverture…" : "Ouvrir le coin"}
+    </button>
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="font-heading text-lg">Ouvrir un coin</DialogTitle>
-        </DialogHeader>
-        {content}
-      </DialogContent>
-    </Dialog>
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange} title="Ouvrir un coin" footer={footer}>
+      {content}
+    </ResponsiveSheet>
   );
 }

@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { Flame, RefreshCw, VenetianMask } from "lucide-react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { useIsMobile } from "@/hooks/use-mobile";
+import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import { rotateAlias, switchIdentity } from "@/lib/fn/identity";
 import { useIdentity } from "@/lib/useIdentity";
 
 export default function IdentitySheet({ open, onOpenChange }) {
   const { profile, refresh } = useIdentity();
-  const isMobile = useIsMobile();
   const [busy, setBusy] = useState(false);
   const active = profile?.identity_mode || "chill";
 
@@ -86,27 +83,11 @@ export default function IdentitySheet({ open, onOpenChange }) {
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="px-4 pb-6">
-          <DrawerHeader className="px-0 text-left">
-            <DrawerTitle className="font-heading text-lg">Sous quelle identité ?</DrawerTitle>
-          </DrawerHeader>
-          {content}
-        </DrawerContent>
-      </Drawer>
-    );
-  }
+  const footer = null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="font-heading text-lg">Sous quelle identité ?</DialogTitle>
-        </DialogHeader>
-        {content}
-      </DialogContent>
-    </Dialog>
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange} title="Sous quelle identité ?" footer={footer}>
+      {content}
+    </ResponsiveSheet>
   );
 }

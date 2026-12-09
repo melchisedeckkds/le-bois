@@ -1,11 +1,9 @@
-import { BottomSheet } from "@/components/ui/bottom-sheet";
+import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AtSign, ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/media";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { COMMUNITIES, FORMATS } from "@/lib/constants";
 import { switchIdentity } from "@/lib/fn/identity";
 import { createPost, searchChill } from "@/lib/fn/posts";
@@ -13,7 +11,6 @@ import { activeIdentity } from "@/lib/session";
 import { useIdentity } from "@/lib/useIdentity";
 
 export default function Composer({ open, onOpenChange }) {
-  const isMobile = useIsMobile();
   const { profile, refresh } = useIdentity();
   const queryClient = useQueryClient();
   const identity = activeIdentity(profile);
@@ -311,33 +308,28 @@ export default function Composer({ open, onOpenChange }) {
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={pickFiles} />
       </div>
 
-      <button
-        type="button"
-        disabled={publish.isPending || uploading}
-        onClick={() => publish.mutate()}
-        className="sticky bottom-0 z-10 mt-2 h-12 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground shadow-[0_-12px_16px_-8px_hsl(var(--background))] disabled:opacity-60"
-      >
-        {publish.isPending ? "Publication…" : "Fendre le bois"}
-      </button>
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <BottomSheet open={open} onOpenChange={(value) => (value ? onOpenChange(true) : close())} title="Que veux-tu fendre ?">
-        {content}
-      </BottomSheet>
-    );
-  }
+  const footer = (
+    <button
+      type="button"
+      disabled={publish.isPending || uploading}
+      onClick={() => publish.mutate()}
+      className="h-12 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
+    >
+      {publish.isPending ? "Publication…" : "Fendre le bois"}
+    </button>
+  );
 
   return (
-    <Dialog open={open} onOpenChange={(value) => (value ? onOpenChange(true) : close())}>
-      <DialogContent className="max-h-[90svh] max-w-lg overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-heading text-lg">Que veux-tu fendre ?</DialogTitle>
-        </DialogHeader>
-        {content}
-      </DialogContent>
-    </Dialog>
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={(value) => (value ? onOpenChange(true) : close())}
+      title="Que veux-tu fendre ?"
+      footer={footer}
+    >
+      {content}
+    </ResponsiveSheet>
   );
 }

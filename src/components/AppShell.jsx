@@ -9,6 +9,9 @@ import OfflineBanner from "@/components/OfflineBanner";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { unreadCount } from "@/lib/fn/notifications";
+import { unreadMessages } from "@/lib/fn/messages";
+import PushCard from "@/components/PushCard";
+import { detachPush, setAppBadge, syncPush } from "@/lib/push";
 import { useLiveUpdates } from "@/lib/live";
 import { useAuth } from "@/lib/AuthContext";
 import { activeIdentity, applyTheme } from "@/lib/session";
@@ -59,6 +62,36 @@ export default function AppShell() {
     refetchInterval: 60000,
     enabled: !!profile,
   });
+
+  const { data: unreadMsgs = 0 } = useQuery({
+    queryKey: ["unread-messages"],
+    queryFn: async () => (await unreadMessages())?.count ?? 0,
+    refetchInterval: 45000,
+    enabled: !!profile,
+  });
+
+  // Pastille sur l'icône de l'application = notifications + messages non lus
+  useEffect(() => {
+    setAppBadge((unread || 0) + (unreadMsgs || 0));
+  }, [unread, unreadMsgs]);
+
+  // Appareil déjà autorisé : on le réenregistre à chaque ouverture ; un clic sur une notification ouvre la bonne page
+  useEffect(() => {
+    if (!profile) return undefined;
+    syncPush();
+    const onMessage = (event) => {
+      if (event.data?.type === "open-url" && typeof event.data.url === "string" && event.data.url.startsWith("/")) {
+        navigate({ to: event.data.url });
+      }
+    };
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker?.removeEventListener("message", onMessage);
+  }, [profile, navigate]);
+
+  const signOut = async () => {
+    await detachPush();
+    await logout();
+  };
 
   return (
     <div className="min-h-[100dvh] bg-background">
@@ -130,6 +163,11 @@ export default function AppShell() {
             >
               <item.icon className="h-4 w-4" strokeWidth={1.75} />
               {item.label}
+              {item.to === "/coins" && unreadMsgs > 0 ? (
+                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1.5 text-[11px] font-semibold text-primary-foreground">
+                  {unreadMsgs > 99 ? "99+" : unreadMsgs}
+                </span>
+              ) : null}
             </Link>
           ))}
           <div className="my-3 hairline" />
@@ -150,7 +188,7 @@ export default function AppShell() {
           <InstallButton />
           <button
             type="button"
-            onClick={() => logout()}
+            onClick={signOut}
             className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.75} />
@@ -173,7 +211,14 @@ export default function AppShell() {
                 isActive(pathname, item.to) ? "text-ember" : "text-muted-foreground"
               }`}
             >
-              <item.icon className="h-5 w-5" strokeWidth={1.75} />
+              <span className="relative">
+                <item.icon className="h-5 w-5" strokeWidth={1.75} />
+                {item.to === "/coins" && unreadMsgs > 0 ? (
+                  <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-ember px-1 text-[10px] font-semibold text-primary-foreground">
+                    {unreadMsgs > 99 ? "99+" : unreadMsgs}
+                  </span>
+                ) : null}
+              </span>
               {item.label}
             </Link>
           ))}
@@ -187,7 +232,7 @@ export default function AppShell() {
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle className="font-heading text-lg">Menu</DrawerTitle>
           </DrawerHeader>
-          <div className="space-y-1">
+          <div data-vaul-no-drag className="max-h-[70dvh] space-y-1 overflow-y-auto overscroll-contain">
             {more.map((item) => (
               <Link
                 key={item.to}
@@ -202,7 +247,7 @@ export default function AppShell() {
             <InstallButton onDone={() => setMoreOpen(false)} />
             <button
               type="button"
-              onClick={() => logout()}
+              onClick={signOut}
               className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-sm text-muted-foreground hover:bg-secondary"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.75} />

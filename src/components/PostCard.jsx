@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { Bookmark, Flame, MessageSquare, MoreHorizontal, Repeat2, Trash2, UserPlus } from "lucide-react";
@@ -24,6 +24,10 @@ export default function PostCard({ post, myReaction = null, myVote = null, mine 
   const queryClient = useQueryClient();
   const [reaction, setReaction] = useState(myReaction);
   const [total, setTotal] = useState(post.reaction_total || 0);
+  const [reactOpen, setReactOpen] = useState(false);
+  // La réaction affichée est toujours celle du COMPTE (même après un changement de masque Mesquin ou un rechargement)
+  useEffect(() => setReaction(myReaction), [myReaction]);
+  useEffect(() => setTotal(post.reaction_total || 0), [post.reaction_total]);
   const [reportOpen, setReportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [untagged, setUntagged] = useState(false);
@@ -213,7 +217,7 @@ export default function PostCard({ post, myReaction = null, myVote = null, mine 
       {post.kind === "poll" ? <PollBlock post={post} myVote={myVote} onVoted={onChanged} /> : null}
 
       <footer className="mt-3 flex items-center gap-1">
-        <Popover>
+        <Popover open={reactOpen} onOpenChange={setReactOpen}>
           <PopoverTrigger asChild>
             <button
               type="button"
@@ -231,7 +235,12 @@ export default function PostCard({ post, myReaction = null, myVote = null, mine 
                 <button
                   key={item.type}
                   type="button"
-                  onClick={() => reactionMutation.mutate(item.type)}
+                  disabled={reactionMutation.isPending}
+                  onClick={() => {
+                    if (reactionMutation.isPending) return;
+                    setReactOpen(false);
+                    reactionMutation.mutate(item.type);
+                  }}
                   className={`rounded-md px-2 py-1.5 text-left text-xs hover:bg-secondary ${
                     reaction === item.type ? "bg-secondary text-ember" : "text-muted-foreground"
                   }`}
@@ -240,6 +249,9 @@ export default function PostCard({ post, myReaction = null, myVote = null, mine 
                 </button>
               ))}
             </div>
+            <p className="mt-1.5 border-t border-border px-2 pt-1.5 text-[10px] leading-snug text-muted-foreground">
+              Une seule réaction par compte, quel que soit ton masque. Touche la même pour la retirer.
+            </p>
           </PopoverContent>
         </Popover>
 
