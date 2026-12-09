@@ -17,7 +17,7 @@ await db.exec(`
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema public to anon, authenticated;
 `);
-for (const f of readdirSync(migDir).filter((n) => n.endsWith(".sql")).sort()) {
+for (const f of readdirSync(migDir).filter((n) => /^\d{4}_.*\.sql$/.test(n)).sort()) {
   try { await db.exec(readFileSync(join(migDir, f), "utf8")); }
   catch (e) { console.error(`✗ migration ${f} : ${e.message}`); process.exit(1); }
 }
@@ -736,6 +736,273 @@ await test("photo : adresse externe refusée, image du bucket avatars acceptée,
   await call("bois_update_chill", { displayName: "Sharer", avatarUrl: good });
   await call("bois_update_chill", { displayName: "Sharer 2", avatarUrl: good });
   await call("bois_update_chill", { displayName: "Sharer 2", avatarUrl: "" });
+});
+
+console.log("\nMessagerie façon WhatsApp, non lus, notifications téléphone");
+// Le vrai envoi passe par pg_net (absent ici) : on remplace l'envoi par un journal pour vérifier QUI est prévenu et AVEC QUOI.
+await db.exec(`
+  create table public.test_push_log (items jsonb);
+  create or replace function coffre.push_send(items jsonb) returns void language sql as
+    $$ insert into public.test_push_log select items where jsonb_typeof(items) = 'array' and jsonb_array_length(items) > 0 $$;
+`);
+const pushed = async () => (await db.query(`select items from public.test_push_log order by ctid`)).rows.flatMap((r) => r.items);
+const clearPush = () => db.exec(`delete from public.test_push_log`);
+const ep = (name) => `https://push.example/${name}`;
+const keys = { p256dh: "B" + "x".repeat(86), auth: "y".repeat(22) };
+const sub = async (uid, name) => { await as(uid); return call("bois_push_subscribe", { endpoint: ep(name), ...keys, ua: "test" }); };
+
+const ua = await mkUser("wa@test"), ub = await mkUser("wb@test"), uc = await mkUser("wc@test"),
+      ue = await mkUser("we@test"), ud = await mkUser("wd@test");
+await onboard(ua, "lia"); await onboard(ub, "bao"); await onboard(uc, "cam"); await onboard(ue, "eli"); await onboard(ud, "dio");
+let dmc;
+await test("conversation directe de test : bao écrit à cam, cam accepte", async () => {
+  await as(ub);
+  dmc = (await call("bois_start_direct", { handle: "cam" })).conversationId;
+  await call("bois_send_direct", { conversationId: dmc, body: "Salut Cam" });
+  await as(uc);
+  await call("bois_respond_direct", { conversationId: dmc, action: "accept" });
+  ok(dmc);
+});
+await test("abonnement aux notifications : adresse invalide refusée, 5 appareils maximum, désabonnement", async () => {
+  await as(ua);
+  await expectErr("bois_push_subscribe", { endpoint: "http://pas-https.example/x", ...keys }, "invalide");
+  await expectErr("bois_push_subscribe", { endpoint: ep("a"), p256dh: "court", auth: "court" }, "invalide");
+  for (let i = 0; i < 7; i++) await call("bois_push_subscribe", { endpoint: ep("alice-" + i), ...keys });
+  const n = (await db.query(`select count(*)::int n from coffre.push_subscriptions where user_id = $1`, [ua])).rows[0].n;
+  eq(n, 5, "5 appareils au maximum");
+  await call("bois_push_unsubscribe", { endpoint: ep("alice-6") });
+  eq((await db.query(`select count(*)::int n from coffre.push_subscriptions where user_id = $1`, [ua])).rows[0].n, 4);
+  await call("bois_push_unsubscribe", {});
+  eq((await db.query(`select count(*)::int n from coffre.push_subscriptions where user_id = $1`, [ua])).rows[0].n, 0);
+});
+await test("un téléphone partagé passe au dernier compte connecté", async () => {
+  await sub(ub, "partage"); await sub(uc, "partage");
+  const r = await db.query(`select user_id from coffre.push_subscriptions where endpoint = $1`, [ep("partage")]);
+  eq(r.rows.length, 1); eq(r.rows[0].user_id, uc);
+  await db.query(`delete from coffre.push_subscriptions where endpoint = $1`, [ep("partage")]);
+});
+await test("droits : les comptes appellent l'abonnement ; le nettoyage est réservé à la clé de service", async () => {
+  const priv = async (fn) => (await db.query(`select has_function_privilege('authenticated', $1, 'execute') as x`, [fn])).rows[0].x;
+  ok(await priv("public.bois_push_subscribe(jsonb)"));
+  ok(await priv("public.bois_chat_open(jsonb)"));
+  ok(!(await priv("public.push_prune_service(jsonb)")), "push_prune_service ne doit pas être appelable par un compte");
+  ok(!(await priv("coffre.push_message(uuid,uuid)")), "les fonctions internes restent inaccessibles");
+});
+
+let grp, convGrp, carlAlias, m1;
+await test("coin de test : lia (Chill), bao (Chill), cam (Mesquin), eli (Chill) ; appareils enregistrés", async () => {
+  await as(ua);
+  grp = (await call("bois_create_group", { name: "Salon test", access: "public", identity: "chill" })).groupId;
+  for (const [uid, who] of [[ub, "chill"], [uc, "mesquin"], [ue, "chill"]]) {
+    await as(uid); await call("bois_join_group", { groupId: grp, identity: who });
+  }
+  for (const [uid, name] of [[ua, "alice"], [ub, "bob"], [uc, "carl"], [ue, "eve"]]) await sub(uid, name);
+  await as(ua);
+  const room = await call("bois_group_room", { groupId: grp, noMessages: true });
+  convGrp = room.conversationId; eq(room.messages, []);
+  carlAlias = room.members.find((m) => m.persona_kind === "mesquin").handle;
+  ok(convGrp && /^Bois_/.test(carlAlias));
+});
+
+await test("nouveau message : les autres membres sont prévenus (jamais l'auteur) ; membre Mesquin = aucun détail", async () => {
+  await clearPush();
+  await as(ua);
+  m1 = await call("bois_send_group_message", { groupId: grp, body: "Salut tout le monde", identity: "chill" });
+  ok(m1.mine && m1.reply === null && !("user_id" in m1));
+  const items = await pushed();
+  const by = (name) => items.find((i) => i.endpoint === ep(name));
+  ok(!by("alice"), "l'auteur n'est pas prévenu");
+  eq(by("bob").payload.title, "Salon test"); eq(by("bob").payload.body, "@lia : Salut tout le monde");
+  eq(by("bob").payload.url, `/coins/${grp}`);
+  eq(by("carl").payload.body, "Nouveau message", "membre Mesquin : écran verrouillé neutre");
+  ok(!JSON.stringify(by("carl")).includes("Salon test") && !JSON.stringify(by("carl")).includes("Salut"));
+});
+
+await test("non lus : pastille par coin, total, premier message non lu, lecture qui ne recule jamais", async () => {
+  await as(ub);
+  const before = (await call("bois_unread_messages")).count;
+  const l = await call("bois_list_coins");
+  const g = l.myGroups.find((x) => x.id === grp);
+  eq(g.unread, 1); eq(g.last_preview, "Salut tout le monde"); ok(g.last_at); eq(g.muted, false);
+  ok(before >= 1);
+  const open = await call("bois_chat_open", { conversationId: convGrp });
+  eq(open.unreadCount, 1); eq(open.firstUnreadId, m1.id); eq(open.messages.length, 1);
+  eq(open.messages[0].mine, false);
+  await call("bois_chat_read", { conversationId: convGrp, messageId: m1.id });
+  eq((await call("bois_unread_messages")).count, before - 1);
+  eq((await call("bois_chat_open", { conversationId: convGrp })).firstUnreadId, null);
+  await call("bois_chat_read", { conversationId: convGrp, messageId: m1.id });   // rejouer ne change rien
+  eq((await call("bois_unread_messages")).count, before - 1);
+});
+
+await test("ses propres messages ne comptent jamais comme non lus ; écrire = tout lire", async () => {
+  await as(uc);
+  eq((await call("bois_list_coins")).myGroups.find((x) => x.id === grp).unread, 1);
+  await call("bois_send_group_message", { groupId: grp, body: "Moi aussi", identity: "mesquin" });
+  eq((await call("bois_list_coins")).myGroups.find((x) => x.id === grp).unread, 0);
+});
+
+let m2;
+await test("réponse à un message + tags @pseudo : citation, notifications ciblées, pas de doublon de push", async () => {
+  await clearPush();
+  await as(ub);
+  m2 = await call("bois_send_group_message", { groupId: grp, body: `Merci @lia et @${carlAlias.toLowerCase()} ! @inconnu @bao`, identity: "chill", replyTo: m1.id });
+  eq(m2.reply.id, m1.id); eq(m2.reply.body, "Salut tout le monde"); eq(m2.reply.author_handle, "lia");
+  ok(m2.mentions.includes("lia") && m2.mentions.includes(carlAlias), "tags reconnus (insensible à la casse)");
+  ok(!m2.mentions.includes("bao") && !m2.mentions.includes("inconnu"), "ni soi-même ni un inconnu");
+  const n = (await db.query(`select user_id, persona_kind, text from coffre.notifications where type = 'mention_msg'`)).rows;
+  eq(n.length, 2);
+  ok(n.find((x) => x.user_id === ua).text.includes("@bao t’a tagué"));
+  eq(n.find((x) => x.user_id === uc).persona_kind, "mesquin");
+  const items = await pushed();
+  const to = (name) => items.filter((i) => i.endpoint === ep(name));
+  eq(to("eve").length, 1, "eve reçoit le message");
+  eq(to("alice").length, 1, "alice : uniquement la notification de tag, pas aussi le message");
+  ok(to("alice")[0].payload.body.includes("t’a tagué"));
+  eq(to("carl")[0].payload.body, "Nouvelle notification", "tag reçu sous masque Mesquin : détail masqué");
+  ok(!to("bob").length);
+});
+await test("citer un message d'une autre conversation est refusé", async () => {
+  await as(ub);
+  const dmMsg = (await call("bois_chat_open", { conversationId: dmc })).messages[0];
+  await expectErr("bois_send_group_message", { groupId: grp, body: "x", identity: "chill", replyTo: dmMsg.id }, "introuvable");
+  await expectErr("bois_send_direct", { conversationId: dmc, body: "x", replyTo: m1.id }, "introuvable");
+});
+await test("sourdine : plus de push pour cette personne ; la pastille ne compte plus ce coin", async () => {
+  await as(ue);
+  eq((await call("bois_chat_mute", { conversationId: convGrp, muted: true })).muted, true);
+  await clearPush();
+  await as(ub);
+  await call("bois_send_group_message", { groupId: grp, body: "Vous dormez ?", identity: "chill" });
+  const items = await pushed();
+  ok(!items.some((i) => i.endpoint === ep("eve")), "eve est en sourdine");
+  ok(items.some((i) => i.endpoint === ep("alice")));
+  await as(ue);
+  const before = (await call("bois_unread_messages")).count;
+  ok((await call("bois_list_coins")).myGroups.find((x) => x.id === grp).unread >= 1, "la pastille du coin reste visible");
+  await call("bois_chat_mute", { conversationId: convGrp, muted: false });
+  ok((await call("bois_unread_messages")).count > before, "hors sourdine, le coin compte dans le total");
+});
+await test("accès : un non-membre ne lit ni n'écrit ni ne marque comme lu", async () => {
+  await as(ud);
+  await expectErr("bois_chat_open", { conversationId: convGrp }, "pas membre");
+  await expectErr("bois_chat_messages", { conversationId: convGrp }, "pas membre");
+  await expectErr("bois_chat_read", { conversationId: convGrp }, "pas membre");
+  await expectErr("bois_chat_mute", { conversationId: convGrp, muted: true }, "pas membre");
+  await expectErr("bois_chat_open", { conversationId: dmc }, "ne t’appartient pas");
+});
+
+await test("supprimer pour tous : seulement ses messages ; le texte disparaît, la citation reste neutre", async () => {
+  await as(uc);
+  await expectErr("bois_delete_message", { messageId: m1.id }, "propres messages");
+  await as(ua);
+  await call("bois_delete_message", { messageId: m1.id });
+  await as(ub);
+  const msgs = (await call("bois_chat_messages", { conversationId: convGrp })).messages;
+  const t = msgs.find((m) => m.id === m1.id);
+  eq(t.deleted, true); eq(t.body, "");
+  eq(msgs.find((m) => m.id === m2.id).reply.deleted, true);
+  eq(msgs.find((m) => m.id === m2.id).reply.body, "");
+  eq((await db.query(`select body from public.messages where id = $1`, [m1.id])).rows[0].body, "", "effacé de la base");
+  const un = (await call("bois_list_coins")).myGroups.find((x) => x.id === grp).unread;
+  ok(un >= 0);
+});
+
+await test("historique long : atterrit sur le premier non lu, charge les anciens par pages", async () => {
+  // 130 anciens messages d'ua (déjà lus par personne) puis on remet uc « en retard » de 5 h
+  await db.query(
+    `insert into public.messages (conversation_id, body, author_kind, author_handle, created_date)
+     select $1, 'ancien ' || g, 'chill', 'ua', now() - (131 - g) * interval '1 minute' from generate_series(1, 130) g`, [convGrp]);
+  await db.query(`insert into coffre.conv_reads (conversation_id, user_id, last_read_at) values ($1, $2, now() - interval '5 hours')
+                  on conflict (conversation_id, user_id) do update set last_read_at = excluded.last_read_at`, [convGrp, uc]);
+  await as(uc);
+  const open = await call("bois_chat_open", { conversationId: convGrp });
+  ok(open.unreadCount >= 130, "non lus : " + open.unreadCount);
+  const first = open.messages.find((m) => m.id === open.firstUnreadId);
+  ok(first && first.body === "ancien 1", "premier non lu = le plus ancien : " + first?.body);
+  eq(open.hasMore, false);
+  // ue (à jour) : aucune pastille → fenêtre de 40 messages, bas de la conversation, et pages plus anciennes
+  await as(ue);
+  await call("bois_chat_read", { conversationId: convGrp });
+  const e = await call("bois_chat_open", { conversationId: convGrp });
+  eq(e.firstUnreadId, null); eq(e.messages.length, 40); eq(e.hasMore, true);
+  let oldest = e.messages[0], total = e.messages.length, pages = 0, more = e.hasMore;
+  while (more && pages < 10) {
+    const page = await call("bois_chat_messages", { conversationId: convGrp, before: oldest.created_date, beforeId: oldest.id });
+    ok(page.messages.every((m) => !e.messages.some((x) => x.id === m.id)), "pas de doublon entre pages");
+    total += page.messages.length; oldest = page.messages[0]; more = page.hasMore; pages++;
+  }
+  eq(more, false); ok(total >= 130, "tout l'historique est atteignable : " + total);
+});
+
+await test("message direct : push au destinataire actif, coches « lu », citation", async () => {
+  await clearPush();
+  await as(ub);
+  const d1 = await call("bois_send_direct", { conversationId: dmc, body: "Tu as vu ?" });
+  eq(d1.reply, null);
+  let items = await pushed();
+  const toCarl = items.find((i) => i.endpoint === ep("carl"));
+  ok(toCarl && toCarl.payload.title === "@bao" && toCarl.payload.url === `/coins/messages/${dmc}`);
+  await as(uc);
+  eq((await call("bois_list_coins")).conversations.find((c) => c.id === dmc).unread >= 1, true);
+  const before = (await call("bois_chat_open", { conversationId: dmc })).otherReadAt;
+  await call("bois_chat_read", { conversationId: dmc, messageId: d1.id });
+  const r = await call("bois_send_direct", { conversationId: dmc, body: "Oui !", replyTo: d1.id });
+  eq(r.reply.id, d1.id);
+  await as(ub);
+  const o = await call("bois_chat_open", { conversationId: dmc });
+  ok(o.otherReadAt && new Date(o.otherReadAt) >= new Date(d1.created_date), "bob voit que uc a lu (✓✓)");
+  ok(before === null || new Date(before) <= new Date(o.otherReadAt));
+});
+await test("demande de conversation : une notification, pas de push de message en double", async () => {
+  await sub(ue, "eve");
+  await as(ud);
+  const c2 = (await call("bois_start_direct", { handle: "eli" })).conversationId;
+  await clearPush();
+  await call("bois_send_direct", { conversationId: c2, body: "Bonjour Eve" });
+  const items = await pushed();
+  eq(items.length, 1, "un seul push : la demande");
+  ok(items[0].payload.body.includes("veut t’écrire"));
+  const notif = (await db.query(`select count(*)::int n from coffre.notifications where user_id = $1 and type = 'dm'`, [ue])).rows[0].n;
+  eq(notif, 1);
+});
+await test("notifications de l'application : le contenu sous masque Mesquin n'apparaît jamais sur l'écran verrouillé", async () => {
+  await clearPush();
+  await as(ua);
+  const pm = await call("bois_create_post", { kind: "discussion", body: "Pour le test des notifications", identity: "mesquin" });
+  await sub(ua, "alice");
+  await as(ue);
+  await call("bois_add_comment", { postId: pm.id, body: "un commentaire", identity: "chill" });
+  const items = await pushed();
+  const a = items.find((i) => i.endpoint === ep("alice"));
+  ok(a, "alice est prévenue");
+  eq(a.payload.body, "Nouvelle notification"); eq(a.payload.url, "/notifications");
+});
+
+console.log("\nLikes : une seule réaction par compte");
+await test("un compte ne peut pas liker deux fois, même en changeant de masque ou de session", async () => {
+  await as(ub);
+  const p = await call("bois_create_post", { kind: "discussion", body: "Test des likes", identity: "chill" });
+  await as(uc);
+  const count = async () => (await db.query(`select count(*)::int n from coffre.reactions where user_id = $1 and target_id = $2`, [uc, p.id])).rows[0].n;
+  let r = await call("bois_react", { targetType: "post", targetId: p.id, type: "like" });
+  eq(r, { total: 1, mine: "like" });
+  await call("bois_switch_identity", { mode: "mesquin" });
+  await call("bois_bootstrap", { marker: "carl-nouvelle-session-1" });   // nouveau masque Mesquin
+  await call("bois_bootstrap", { marker: "carl-nouvelle-session-2" });
+  const feed = await call("bois_list_feed", {});
+  eq(feed.reactions[p.id], "like", "l'application sait que ce compte a déjà liké, quel que soit le masque");
+  r = await call("bois_react", { targetType: "post", targetId: p.id, type: "like" });   // = retirer, jamais un 2e like
+  eq(r, { total: 0, mine: null });
+  r = await call("bois_react", { targetType: "post", targetId: p.id, type: "like" });
+  eq(r, { total: 1, mine: "like" }); eq(await count(), 1);
+  await as(ue);
+  r = await call("bois_react", { targetType: "post", targetId: p.id, type: "like" });
+  eq(r.total, 2, "un autre compte compte bien pour un");
+  let dup = null;
+  try { await db.query(`insert into coffre.reactions (user_id, target_type, target_id, type) values ($1, 'post', $2, 'laugh')`, [uc, p.id]); }
+  catch (e) { dup = e; }
+  ok(dup, "la base refuse physiquement un doublon");
 });
 
 console.log(`\n${passed} réussis, ${failed} échoués`);
