@@ -12,9 +12,11 @@ const ICON = {
   confession: '<path d="M2 8c0 0 4-3 10-3s10 3 10 3c0 6-4 10-10 10S2 14 2 8z"/><path d="M6.5 10.5c1-.9 2.6-.9 3.6.2M13.9 10.7c1-1.1 2.6-1.1 3.6-.2"/>',
   ragot: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   tribunal: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  boite: '<path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8Z"/><polyline points="15,9 18,9 18,11"/><path d="M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2"/><line x1="6" x2="7" y1="10" y2="10"/>',
   group: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 const CARDS = {
+  boite: ["BOÎTE À BOIS", "Écris ce que tu n'oses pas dire.\nSous masque.", null],
   app: ["VIENS, ON FEND LE BOIS", "Le réseau des étudiants camerounais.\nChill sous ton nom, Mesquin sous masque.", null],
   discussion: ["DISCUSSION", "Une conversation s'anime.\nDonne ton avis.", null],
   question: ["QUESTION", "Quelqu'un cherche une réponse.\nC'est peut-être toi.", null],
