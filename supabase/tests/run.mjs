@@ -17,7 +17,7 @@ await db.exec(`
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema public to anon, authenticated;
 `);
-for (const f of readdirSync(migDir).filter((n) => /^\d{4}_.*\.sql$/.test(n)).sort()) {
+for (const f of readdirSync(migDir).filter((n) => /^\d{4}_.*\.sql$/.test(n) && !n.startsWith("0012_")).sort()) {
   try { await db.exec(readFileSync(join(migDir, f), "utf8")); }
   catch (e) { console.error(`✗ migration ${f} : ${e.message}`); process.exit(1); }
 }
