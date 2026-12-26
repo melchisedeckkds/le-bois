@@ -1,0 +1,20 @@
+import { call, callNoArgs, rpc } from "@/lib/api";
+
+export const saveBox = call("bois_box_save");
+export const listMyBoxes = callNoArgs("bois_box_mine");
+export const setBoxState = call("bois_box_state");
+export const listBoxInbox = call("bois_box_inbox");
+export const boxMessageAction = call("bois_box_message_action");
+export const boxBlocks = call("bois_box_blocks");
+export const boxAccess = call("bois_box_access");
+export const exploreBoxes = call("bois_box_explore");
+export const viewBox = call("bois_box_view");
+export const viewThread = call("bois_box_thread");
+export const sendToBox = call("bois_box_send");
+export const commentInBox = call("bois_box_comment");
+export const reactInBox = call("bois_box_react");
+export const reportInBox = call("bois_box_report");
+export const listSent = call("bois_box_sent");
+export const exportBoxData = callNoArgs("bois_box_export");
+export const startGuest = () => rpc("bois_box_guest_start");
+export const getChallenge = call("bois_box_challenge");
