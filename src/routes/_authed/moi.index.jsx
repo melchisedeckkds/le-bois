@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AtSign, Bookmark, ChevronRight, FileText, Settings, ShieldCheck, Users, VenetianMask } from "lucide-react";
+import { AtSign, Bookmark, ChevronRight, FileText, Mailbox, Settings, ShieldCheck, Users, VenetianMask } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import PostCard from "@/components/PostCard";
@@ -78,6 +78,12 @@ function MePage() {
         >
           <span className="flex items-center gap-2.5 text-sm font-medium">
             <VenetianMask className="h-4 w-4 text-mist" strokeWidth={1.75} /> Mon masque Mesquin
+          </span>
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
+        <Link to="/moi/boites" className="flex items-center justify-between rounded-xl border border-ember/40 bg-ember/5 px-4 py-3">
+          <span className="flex items-center gap-2.5 text-sm font-medium">
+            <Mailbox className="h-4 w-4 text-ember" strokeWidth={1.75} /> Ma boîte à bois
           </span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </Link>

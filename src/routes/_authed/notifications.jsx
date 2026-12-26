@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { AtSign, Bell, Flame, MailPlus, MessageSquare, ShieldAlert, Sparkles, Users } from "lucide-react";
+import { AtSign, Bell, Flame, Mailbox, MailPlus, MessageSquare, ShieldAlert, Sparkles, Users } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
 import PushCard from "@/components/PushCard";
 import { listNotifications, markRead } from "@/lib/fn/notifications";
@@ -26,6 +26,13 @@ const ICONS = {
   join_accepted: Users,
   join_rejected: Users,
   group_removed: Users,
+  box_message: Mailbox,
+  box_comment: MessageSquare,
+  box_reply: MessageSquare,
+  box_reaction: Flame,
+  box_owner_reply: Mailbox,
+  box_moderation: ShieldAlert,
+  box_invite: Mailbox,
 };
 
 function NotificationsPage() {

@@ -74,6 +74,8 @@ function PostPage() {
 
       <PostCard post={post} myReaction={myReaction} myVote={myVote} mine={mine} onChanged={() => postQuery.refetch()} />
 
+      {/* une publication « boîte » se discute dans la boîte, pas ici */}
+      {post.kind === "boite" ? null : (
       <section className="px-4 pt-4 sm:px-0">
         <h2 className="font-heading text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           {comments.length} commentaire{comments.length === 1 ? "" : "s"}
@@ -112,6 +114,7 @@ function PostPage() {
           <CommentThread comments={comments} onReply={setReplyTo} onReport={setReportTarget} mentions={post.mentions || []} />
         </div>
       </section>
+      )}
 
       <ReportDialog
         open={!!reportTarget}

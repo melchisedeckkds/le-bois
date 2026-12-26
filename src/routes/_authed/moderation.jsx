@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authed/moderation")({
   head: () => ({ meta: [{ title: "Modération — LE BOIS" }] }),
 });
 
+const TARGET_LABEL = { box: "Boîte à bois", box_message: "Message de boîte", box_comment: "Commentaire de boîte" };
 const REASON_LABEL = Object.fromEntries(REPORT_REASONS.map((item) => [item.value, item.label]));
 
 function ModerationPage() {
@@ -116,7 +117,7 @@ function ModerationPage() {
                       <span className="rounded-full border border-rose-400/40 bg-rose-400/10 px-2 py-0.5 text-rose-300">
                         {REASON_LABEL[report.reason] || report.reason}
                       </span>
-                      <span className="uppercase tracking-wider">{report.target_type}</span>
+                      <span className="uppercase tracking-wider">{TARGET_LABEL[report.target_type] || report.target_type}</span>
                       {report.priority > 1 ? (
                         <span className="rounded-full border border-amber-400/40 px-2 py-0.5 text-amber-300">
                           priorité haute
@@ -198,7 +199,7 @@ function ModerationPage() {
                 {resolved.map((report) => (
                   <li key={report.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/30 px-3 py-2">
                     <span className="truncate text-muted-foreground">
-                      {REASON_LABEL[report.reason] || report.reason} · {report.target_type}
+                      {REASON_LABEL[report.reason] || report.reason} · {TARGET_LABEL[report.target_type] || report.target_type}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">{report.resolution || report.status}</span>
                   </li>

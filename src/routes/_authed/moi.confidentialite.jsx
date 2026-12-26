@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteMyAccount, exportMyData } from "@/lib/fn/identity";
+import { exportBoxData } from "@/lib/fn/boxes";
 import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_authed/moi/confidentialite")({
@@ -28,7 +29,7 @@ function PrivacyPage() {
   const exportData = async () => {
     setBusy(true);
     try {
-      const payload = await exportMyData({ data: {} });
+      const payload = { ...(await exportMyData({ data: {} })), boites_a_bois: await exportBoxData() };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
