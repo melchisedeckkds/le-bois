@@ -8,8 +8,8 @@
     "binding": "ASSETS",
     // Toute adresse inconnue renvoie l'application (jamais de page d'erreur Cloudflare)
     "not_found_handling": "single-page-application",
-    // Le Worker ne s'exécute que pour les liens partagés /s/… : le reste est servi gratuitement et directement
-    "run_worker_first": ["/s/*"]
+    // Le Worker ne s'exécute que pour les liens partagés /s/… et les boîtes /b/… : le reste est servi gratuitement et directement
+    "run_worker_first": ["/s/*", "/b/*"]
   },
   "keep_vars": true
 }
