@@ -10,6 +10,7 @@ import MediaGrid from "@/components/MediaGrid";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import PollBlock from "@/components/PollBlock";
 import ReportDialog from "@/components/ReportDialog";
+import BoxReportDialog from "@/components/boxes/BoxReportDialog";
 import ShareDialog from "@/components/ShareDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -20,7 +21,43 @@ import { haptic } from "@/lib/appFeel";
 import { useIdentity } from "@/lib/useIdentity";
 import { useQueryClient } from "@tanstack/react-query";
 
-export default function PostCard({ post, myReaction = null, myVote = null, mine = false, onChanged }) {
+export default function PostCard(props) {
+  return props.post.kind === "boite" ? <BoxPostCard {...props} /> : <StandardPostCard {...props} />;
+}
+
+function BoxPostCard({ post, mine = false }) {
+  const box = post.shared_from || {};
+  const [report, setReport] = useState(null);
+  return (
+    <article className="border-b border-border px-4 py-4 sm:rounded-2xl sm:border sm:bg-card/50">
+      <header className="flex items-center gap-3">
+        <PersonaAvatar identity={{ kind: "chill", name: post.author_name, handle: post.author_handle, avatar: post.author_avatar }} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-heading text-sm font-semibold">{post.author_name || post.author_handle}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            @{post.author_handle} · {formatDistanceToNow(new Date(post.created_date), { addSuffix: true, locale: fr })}
+          </p>
+        </div>
+        <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${KIND_STYLES.boite}`}>{KIND_LABELS.boite}</span>
+      </header>
+      <Link to="/b/$slug/m/$messageId" params={{ slug: box.slug, messageId: box.message_id }} className="mt-3 block rounded-xl border border-border bg-secondary/30 p-3">
+        <span className="block text-xs text-muted-foreground">
+          {box.box_title} · reçu de {box.author_type === "guest" ? "Mesquin invité" : "Mesquin"}
+        </span>
+        <span className="mt-1 block whitespace-pre-line break-words text-[15px] leading-relaxed">{box.excerpt}</span>
+        <span className="mt-2 block text-xs font-semibold text-ember">Voir la discussion</span>
+      </Link>
+      {!mine ? (
+        <button type="button" onClick={() => setReport({ targetType: "box_message", messageId: box.message_id, slug: box.slug })} className="mt-2 h-8 rounded-lg px-2 text-xs text-muted-foreground hover:bg-secondary">
+          Signaler
+        </button>
+      ) : null}
+      <BoxReportDialog target={report} onClose={() => setReport(null)} />
+    </article>
+  );
+}
+
+function StandardPostCard({ post, myReaction = null, myVote = null, mine = false, onChanged }) {
   const queryClient = useQueryClient();
   const [reaction, setReaction] = useState(myReaction);
   const [total, setTotal] = useState(post.reaction_total || 0);

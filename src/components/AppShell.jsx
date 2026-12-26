@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Bookmark, Flame, HelpCircle, LogOut, Menu, Scale, Search, ShieldCheck, User, Users } from "lucide-react";
+import { Bell, Bookmark, Flame, HelpCircle, LogOut, Mailbox, Menu, Scale, Search, ShieldCheck, User, Users } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import IdentitySheet from "@/components/IdentitySheet";
 import InstallButton from "@/components/InstallButton";
@@ -25,6 +25,7 @@ const MAIN = [
 
 const MORE = [
   { to: "/tribunaux", label: "Tribunaux", icon: Scale },
+  { to: "/boites", label: "Boîtes à bois", icon: Mailbox },
   { to: "/recherche", label: "Recherche", icon: Search },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/moi/favoris", label: "Mes favoris", icon: Bookmark },
