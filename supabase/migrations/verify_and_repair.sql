@@ -12,6 +12,21 @@ begin
     execute format('revoke all on function %s from public', f.sig);
     execute format('revoke all on function %s from anon', f.sig);
     execute format('grant execute on function %s to authenticated', f.sig);
+    -- exceptions : aperçu public des liens de partage (0009) et Boîtes à bois ouvertes aux invités (0013)
+    if (select p2.proname from pg_proc p2 where p2.oid = f.sig::oid) in (
+                 'bois_share_preview',
+                 'bois_box_guest_start',
+                 'bois_box_challenge',
+                 'bois_box_view',
+                 'bois_box_thread',
+                 'bois_box_send',
+                 'bois_box_comment',
+                 'bois_box_react',
+                 'bois_box_report',
+                 'bois_box_sent',
+                 'bois_box_preview') then
+      execute format('grant execute on function %s to anon', f.sig);
+    end if;
   end loop;
 end $$;
 
@@ -23,7 +38,7 @@ select check_name, valeur, attendu,
        case when ok then 'OK' else '⚠ À CORRIGER' end as statut
 from (
   select 'Fonctions public.bois_* présentes' as check_name,
-         count(*)::text as valeur, '53' as attendu, count(*) = 53 as ok
+         count(*)::text as valeur, '82' as attendu, count(*) = 82 as ok
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'bois\_%'
   union all
@@ -34,9 +49,9 @@ from (
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'bois\_%'
   union all
-  select 'bois_* exécutables par « anon » (doit être 0)',
-         count(*) filter (where has_function_privilege('anon', p.oid, 'execute'))::text, '0',
-         count(*) filter (where has_function_privilege('anon', p.oid, 'execute')) = 0
+  select 'bois_* exécutables par « anon » (doit être 11 : partage + Boîtes à bois)',
+         count(*) filter (where has_function_privilege('anon', p.oid, 'execute'))::text, '11',
+         count(*) filter (where has_function_privilege('anon', p.oid, 'execute')) = 11
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'bois\_%'
   union all
