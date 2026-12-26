@@ -1,6 +1,6 @@
 // Tests du Worker sans serveur : node worker/test.mjs
 import assert from "node:assert/strict";
-import { buildHtml, handleShare, GENERIC } from "./index.js";
+import { buildHtml, handleShare, handleBox, GENERIC } from "./index.js";
 
 const INDEX = `<!doctype html><html><head><title>LE BOIS — Viens, on fend le bois.</title>
 <meta name="description" content="ancienne description" /><meta name="theme-color" content="#14110F" /></head><body><div id="root"></div></body></html>`;
@@ -64,5 +64,17 @@ await t("jeton mal formé ou /s/app : aucune requête dangereuse, aperçu géné
     const res = await handleShare(req(path), env(), async () => new Response(JSON.stringify(GENERIC)));
     assert.equal(res.status, 200);
   }
+});
+await t("boîte à bois : aperçu via bois_box_preview seulement, URL de la boîte conservée", async () => {
+  const calls = [];
+  const res = await handleBox(req("/b/0123456789ab"), env(), async (u, init) => { calls.push([u, init]); return new Response(JSON.stringify({ ok: true, card: "boite", title: "Boîte de test", description: "Écris-lui" })); });
+  const html = await res.text();
+  assert.equal(calls[0][0], "https://abc.supabase.co/rest/v1/rpc/bois_box_preview");
+  assert.deepEqual(JSON.parse(calls[0][1].body), { p: { slug: "0123456789ab" } });
+  assert.match(html, /og\/boite\.png/); assert.match(html, /og:url" content="https:\/\/le-bois\.example\.dev\/b\/0123456789ab"/);
+});
+await t("boîte à bois : adresse mal formée → aucune requête, aperçu général", async () => {
+  const res = await handleBox(req("/b/%3Cscript%3E"), env(), async () => { throw new Error("interdit"); });
+  assert.equal(res.status, 200); assert.match(await res.text(), /og\/app\.png/);
 });
 console.log(`\n${n} tests du Worker`);
