@@ -44,6 +44,7 @@ export const KIND_LABELS = {
   media: "Média",
   express: "Bois Express",
   share: "Partage",
+  boite: "Boîte à bois",
 };
 
 export const KIND_STYLES = {
@@ -55,6 +56,7 @@ export const KIND_STYLES = {
   media: "border-border bg-secondary text-muted-foreground",
   express: "border-copper/40 bg-copper/10 text-copper",
   share: "border-border bg-secondary text-muted-foreground",
+  boite: "border-copper/40 bg-copper/10 text-copper",
 };
 
 export const REACTIONS = [

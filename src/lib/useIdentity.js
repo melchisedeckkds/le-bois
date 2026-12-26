@@ -2,13 +2,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { bootstrapIdentity } from "@/lib/fn/identity";
 import { sessionMarker } from "@/lib/session";
 
-export function useIdentity() {
+export function useIdentity({ enabled = true } = {}) {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["identity"],
     queryFn: () => bootstrapIdentity({ data: { marker: sessionMarker() } }),
     staleTime: Infinity,
     retry: false,
+    enabled,
   });
 
   return {

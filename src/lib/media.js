@@ -57,6 +57,27 @@ export async function uploadAvatar(file) {
   return supabase.storage.from("avatars").getPublicUrl(name).data.publicUrl;
 }
 
+/** Couverture de boîte : 2:1, JPEG sans métadonnées, même bucket public que les avatars (1 Mo max). */
+export async function uploadCover(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Seules les images sont acceptées.");
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 600;
+  const ctx = canvas.getContext("2d");
+  const scale = Math.max(1200 / bitmap.width, 600 / bitmap.height);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, 1200, 600);
+  ctx.drawImage(bitmap, (1200 - bitmap.width * scale) / 2, (600 - bitmap.height * scale) / 2, bitmap.width * scale, bitmap.height * scale);
+  bitmap.close?.();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.8));
+  if (!blob || blob.size > 1024 * 1024) throw new Error("Image trop lourde.");
+  const name = `${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from("avatars").upload(name, blob, { contentType: "image/jpeg", upsert: false });
+  if (error) throw error;
+  return supabase.storage.from("avatars").getPublicUrl(name).data.publicUrl;
+}
+
 /** Supprime l'ancienne photo (si c'est un fichier de notre bucket). Silencieux en cas d'échec. */
 export async function removeAvatar(url) {
   const match = /\/object\/public\/avatars\/([0-9a-f-]{36}\.jpg)$/i.exec(url || "");
