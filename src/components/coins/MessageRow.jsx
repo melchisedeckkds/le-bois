@@ -165,7 +165,7 @@ function MessageRow({
           </p>
         )}
 
-        <span className="float-right -mt-3 ml-2 flex items-center gap-1 text-[10px] leading-none text-muted-foreground">
+        <span className="float-right -mt-3 ml-2 flex items-center gap-1 text-xs leading-none text-muted-foreground">
           {format(new Date(m.created_date), "HH:mm")}
           {mine && tickState ? (
             tickState === "sending" ? (

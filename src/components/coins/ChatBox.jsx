@@ -34,7 +34,7 @@ export default function ChatBox({
   me,
   title,
   subtitle,
-  backTo = "/coins",
+  backTo = "/messages",
   onTitleClick,
   menuItems = [],
   members = [],
@@ -225,7 +225,7 @@ export default function ChatBox({
           className="min-w-0 flex-1 rounded-lg px-1 py-1 text-left disabled:cursor-default"
         >
           <span className="block truncate font-heading text-base font-semibold">{title}</span>
-          {subtitle ? <span className="block truncate text-[11px] text-muted-foreground">{subtitle}</span> : null}
+          {subtitle ? <span className="block truncate text-xs text-muted-foreground">{subtitle}</span> : null}
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -267,7 +267,7 @@ export default function ChatBox({
           ) : (
             <>
               {hasMore ? (
-                <p className="py-2 text-center text-[11px] text-muted-foreground">
+                <p className="py-2 text-center text-xs text-muted-foreground">
                   {loadingOlder ? "Chargement…" : "Messages plus anciens ↑"}
                 </p>
               ) : null}
@@ -275,13 +275,13 @@ export default function ChatBox({
               {rows.map((row) =>
                 row.type === "day" ? (
                   <div key={row.key} className="my-3 flex justify-center">
-                    <span className="rounded-full bg-secondary/90 px-3 py-1 text-[11px] capitalize text-muted-foreground shadow-sm">
+                    <span className="rounded-full bg-secondary/90 px-3 py-1 text-xs capitalize text-muted-foreground shadow-sm">
                       {row.text}
                     </span>
                   </div>
                 ) : row.type === "unread" ? (
                   <div key={row.key} data-divider className="my-3 flex justify-center">
-                    <span className="rounded-full bg-ember/15 px-3 py-1 text-[11px] font-semibold text-ember">
+                    <span className="rounded-full bg-ember/15 px-3 py-1 text-xs font-semibold text-ember">
                       {row.count > 99 ? "99+" : row.count} message{row.count > 1 ? "s" : ""} non lu{row.count > 1 ? "s" : ""}
                     </span>
                   </div>
@@ -316,7 +316,7 @@ export default function ChatBox({
           >
             <ArrowDown className="h-5 w-5" />
             {fab.count > 0 ? (
-              <span className="absolute -top-2 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1 text-[11px] font-semibold text-primary-foreground">
+              <span className="absolute -top-2 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1 text-xs font-semibold text-primary-foreground">
                 {fab.count > 99 ? "99+" : fab.count}
               </span>
             ) : null}
@@ -449,7 +449,7 @@ function Composer({ isGroup, members, me, label, placeholder, replyTo, onCancelR
             <li key={m.handle}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(m)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-secondary">
                 <span className="font-semibold">{m.persona_kind === "mesquin" ? m.handle : `@${m.handle}`}</span>
-                <span className="text-[11px] text-muted-foreground">{m.persona_kind === "mesquin" ? "Mesquin" : "Chill"}</span>
+                <span className="text-xs text-muted-foreground">{m.persona_kind === "mesquin" ? "Mesquin" : "Chill"}</span>
               </button>
             </li>
           ))}
@@ -471,7 +471,7 @@ function Composer({ isGroup, members, me, label, placeholder, replyTo, onCancelR
         </div>
       ) : null}
 
-      {label ? <p className="px-4 pt-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p> : null}
+      {label ? <p className="px-4 pt-2 text-xs uppercase tracking-[0.14em] text-muted-foreground">{label}</p> : null}
       <div className="flex items-end gap-2 p-2">
         <textarea
           ref={ref}

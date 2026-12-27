@@ -54,12 +54,12 @@ export default function GroupAdminPanel({ group, role, pending = [], members = [
                 <span className="min-w-0 flex-1 truncate text-sm">{m.handle}</span>
                 <button type="button" aria-label="Accepter" disabled={moderate.isPending}
                   onClick={() => moderate.mutate({ handle: m.handle, action: "approve" })}
-                  className="grid h-9 w-9 place-items-center rounded-lg bg-ember text-primary-foreground">
+                  className="grid h-11 w-11 place-items-center rounded-lg bg-ember text-primary-foreground">
                   <Check className="h-4 w-4" />
                 </button>
                 <button type="button" aria-label="Refuser" disabled={moderate.isPending}
                   onClick={() => moderate.mutate({ handle: m.handle, action: "reject" })}
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-border">
+                  className="grid h-11 w-11 place-items-center rounded-lg border border-border">
                   <X className="h-4 w-4" />
                 </button>
               </li>
@@ -78,7 +78,7 @@ export default function GroupAdminPanel({ group, role, pending = [], members = [
             <span className="truncate">{link}</span>
             <Copy className="h-4 w-4 shrink-0" />
           </button>
-          <p className="mt-1 text-[11px] text-muted-foreground">Quiconque a ce lien peut entrer, même dans un coin privé.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Quiconque a ce lien peut entrer, même dans un coin privé.</p>
         </div>
       ) : null}
 
@@ -90,7 +90,7 @@ export default function GroupAdminPanel({ group, role, pending = [], members = [
               <li key={m.handle} className="flex items-center gap-2 text-sm">
                 <span className="min-w-0 flex-1 truncate">{m.handle}{m.role === "moderator" ? " · modérateur" : ""}</span>
                 {isAdmin ? (
-                  <button type="button" className="text-[11px] text-muted-foreground underline"
+                  <button type="button" className="text-xs text-muted-foreground underline"
                     onClick={() => moderate.mutate({ handle: m.handle, action: m.role === "moderator" ? "demote" : "promote" })}>
                     {m.role === "moderator" ? "Retirer modérateur" : "Nommer modérateur"}
                   </button>
@@ -100,7 +100,7 @@ export default function GroupAdminPanel({ group, role, pending = [], members = [
                   className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
                   <UserMinus className="h-4 w-4" />
                 </button>
-                <button type="button" className="text-[11px] text-destructive underline"
+                <button type="button" className="text-xs text-destructive underline"
                   onClick={() => window.confirm(`Bannir ${m.handle} définitivement ?`) && moderate.mutate({ handle: m.handle, action: "ban" })}>
                   Bannir
                 </button>
