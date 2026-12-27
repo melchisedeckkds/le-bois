@@ -74,7 +74,7 @@ function LandingPage() {
 
         <main className="grid flex-1 items-center gap-10 py-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:py-14">
           <div>
-            <p className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+            <p className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.22em] text-muted-foreground">
               <span>Yaoundé</span>
               <span className="h-1 w-1 rounded-full bg-ember" />
               <span>Réseau étudiant</span>

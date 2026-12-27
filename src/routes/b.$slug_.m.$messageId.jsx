@@ -142,7 +142,7 @@ function ThreadPage() {
                   Répondre
                 </button>
               ) : null}
-              <span className="ml-auto text-[11px] text-muted-foreground">
+              <span className="ml-auto text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(c.created_date), { addSuffix: true, locale: fr })}
               </span>
               {viewer.isOwner ? (
@@ -158,7 +158,7 @@ function ThreadPage() {
                 </>
               ) : null}
               {!c.mine ? (
-                <button type="button" aria-label="Signaler ce commentaire" onClick={() => setReport({ targetType: "box_comment", messageId, commentId: c.id, slug })} className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
+                <button type="button" aria-label="Signaler ce commentaire" onClick={() => setReport({ targetType: "box_comment", messageId, commentId: c.id, slug })} className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
                   <Flag className="h-3.5 w-3.5" />
                 </button>
               ) : null}
@@ -198,7 +198,7 @@ function ThreadPage() {
             </button>
           ) : null}
           {!viewer.isSender ? (
-            <button type="button" aria-label="Signaler ce message" onClick={() => setReport({ targetType: "box_message", messageId, slug })} className="ml-auto grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
+            <button type="button" aria-label="Signaler ce message" onClick={() => setReport({ targetType: "box_message", messageId, slug })} className="ml-auto grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
               <Flag className="h-4 w-4" />
             </button>
           ) : null}

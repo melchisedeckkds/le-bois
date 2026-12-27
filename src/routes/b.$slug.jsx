@@ -57,14 +57,14 @@ export function MessageCard({ box, message, signedIn, onReport, onChanged }) {
         {box.allow_reactions ? (
           <ReactionButton total={total} mine={mine} disabled={reaction.isPending} onReact={reaction.mutate} />
         ) : null}
-        <Link {...to} className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-secondary">
+        <Link {...to} className="flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-secondary">
           <MessageSquare className="h-4 w-4" strokeWidth={1.75} /> {message.comment_count}
         </Link>
         <button
           type="button"
           aria-label="Signaler"
           onClick={() => onReport({ targetType: "box_message", messageId: message.id, slug: box.slug })}
-          className="ml-auto grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary"
+          className="ml-auto grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-secondary"
         >
           <Flag className="h-4 w-4" strokeWidth={1.75} />
         </button>
@@ -137,7 +137,7 @@ function BoxPage() {
       {box.description ? <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{box.description}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         {[box.category, ...box.categories].map((id) => (
-          <span key={id} className="rounded-full border border-ember/30 bg-ember/10 px-2.5 py-1 text-[11px] text-ember">
+          <span key={id} className="rounded-full border border-ember/30 bg-ember/10 px-2.5 py-1 text-xs text-ember">
             {categoryOf(id).label}
           </span>
         ))}
