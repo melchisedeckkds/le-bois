@@ -34,6 +34,7 @@ const TOGGLES = [
 export default function BoxFormSheet({ open, box, onClose, onSaved }) {
   const [form, setForm] = useState(EMPTY);
   const [uploading, setUploading] = useState(false);
+  const [more, setMore] = useState(false);
   useEffect(() => {
     if (open) setForm(box ? fromBox(box) : EMPTY);
   }, [open, box?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,6 +73,7 @@ export default function BoxFormSheet({ open, box, onClose, onSaved }) {
   const toggleCategory = (id) =>
     set("categories", form.categories.includes(id) ? form.categories.filter((c) => c !== id) : [...form.categories, id]);
 
+  const creation = !box;
   const label = "mt-4 block text-xs font-medium uppercase tracking-wider text-muted-foreground";
   return (
     <ResponsiveSheet
@@ -85,7 +87,7 @@ export default function BoxFormSheet({ open, box, onClose, onSaved }) {
           onClick={() => mutation.mutate()}
           className={`${primaryButton} w-full`}
         >
-          {mutation.isPending ? "Enregistrement…" : box ? "Enregistrer" : "Créer la boîte"}
+          {mutation.isPending ? "Enregistrement…" : box ? "Enregistrer" : "Créer ma boîte"}
         </button>
       }
     >
@@ -95,6 +97,12 @@ export default function BoxFormSheet({ open, box, onClose, onSaved }) {
       <label className={label} htmlFor="box-desc">Description (facultatif)</label>
       <textarea id="box-desc" rows={2} maxLength={300} value={form.description} onChange={(e) => set("description", e.target.value)} className={`${inputClass} mt-1`} />
 
+      {creation ? (
+        <button type="button" aria-expanded={more} onClick={() => setMore((value) => !value)} className="mt-3 min-h-11 text-sm font-medium text-muted-foreground underline">
+          {more ? "Masquer les réglages" : "Plus de réglages (facultatif)"}
+        </button>
+      ) : null}
+      <div hidden={creation && !more}>
       <label className={label} htmlFor="box-cat">Catégorie principale</label>
       <select id="box-cat" value={form.category} onChange={(e) => set("category", e.target.value)} className={`${inputClass} mt-1`}>
         {BOX_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
@@ -128,7 +136,7 @@ export default function BoxFormSheet({ open, box, onClose, onSaved }) {
         {form.coverUrl ? <button type="button" onClick={() => set("coverUrl", "")} className="text-xs text-destructive">Retirer l’image</button> : null}
         {uploading ? <span className="text-xs text-muted-foreground">Envoi…</span> : null}
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">L’image est publique pour qui connaît son adresse, même pour une boîte privée.</p>
+      <p className="mt-1 text-xs text-muted-foreground">L’image est publique pour qui connaît son adresse, même pour une boîte privée.</p>
 
       <span className={label}>Qui peut ouvrir la boîte</span>
       <div className="mt-1 space-y-2">
@@ -148,7 +156,7 @@ export default function BoxFormSheet({ open, box, onClose, onSaved }) {
         <option value="all">Toute personne pouvant ouvrir la boîte</option>
         <option value="accounts">Seulement les comptes connectés</option>
       </select>
-      <p className="mt-1 text-[11px] text-muted-foreground">Les messages reçus restent privés tant que tu ne les publies pas.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Les messages reçus restent privés tant que tu ne les publies pas.</p>
 
       <div className="mt-4 divide-y divide-border rounded-xl border border-border">
         {TOGGLES.map(([name, text]) => (
@@ -161,6 +169,7 @@ export default function BoxFormSheet({ open, box, onClose, onSaved }) {
 
       <label className={label} htmlFor="box-words">Mots à retenir pour vérification (séparés par des virgules)</label>
       <input id="box-words" value={form.blockedWords} onChange={(e) => set("blockedWords", e.target.value)} className={`${inputClass} mt-1`} />
+      </div>
     </ResponsiveSheet>
   );
 }

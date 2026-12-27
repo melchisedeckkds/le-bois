@@ -152,7 +152,7 @@ export default function BoxComposer({ box }) {
           {mutation.isPending ? "Envoi…" : "Envoyer"}
         </button>
       </div>
-      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         L’anonymat n’est pas absolu : ta façon d’écrire peut te trahir, et la plateforme peut traiter des données
         techniques en cas d’abus ou d’obligation légale.
       </p>

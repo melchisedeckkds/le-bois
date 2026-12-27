@@ -14,7 +14,7 @@ import { useIdentity } from "@/lib/useIdentity";
 export const primaryButton =
   "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60";
 export const ghostButton =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:bg-secondary disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:bg-secondary disabled:opacity-60";
 export const inputClass = "w-full rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember";
 
 export const Skeleton = () => (
@@ -39,7 +39,7 @@ export function ErrorState({ error, onRetry }) {
 }
 
 export const ConcerneBadge = () => (
-  <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+  <span className="rounded-full bg-ember px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground">
     Le concerné
   </span>
 );
@@ -113,7 +113,7 @@ export function ReactionButton({ total, mine, onReact, disabled }) {
           type="button"
           disabled={disabled}
           aria-label="Réagir"
-          className={`flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm hover:bg-secondary disabled:opacity-60 ${mine ? "text-ember" : "text-muted-foreground"}`}
+          className={`flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm hover:bg-secondary disabled:opacity-60 ${mine ? "text-ember" : "text-muted-foreground"}`}
         >
           <Flame className="h-4 w-4" strokeWidth={1.75} />
           {total > 0 ? total : "Réagir"}
