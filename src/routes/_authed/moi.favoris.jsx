@@ -31,11 +31,11 @@ function FavoritesPage() {
   return (
     <div className="sm:px-2">
       <header className="flex items-center gap-2 px-4 pb-4 pt-5 sm:px-2">
-        <Link to="/moi" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/moi" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
           <h1 className="font-heading text-2xl font-bold">Mes favoris</h1>
         </div>
       </header>
@@ -54,7 +54,7 @@ function FavoritesPage() {
                   className="min-w-0 flex-1"
                 >
                   <p className="line-clamp-2 text-sm">{row.label}</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {row.sublabel} · {KIND_LABELS[row.kind] || row.kind} ·{" "}
                     {formatDistanceToNow(new Date(row.created_date), { addSuffix: true, locale: fr })}
                   </p>
@@ -63,7 +63,7 @@ function FavoritesPage() {
                   type="button"
                   aria-label="Retirer des favoris"
                   onClick={() => remove.mutate(row)}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-secondary"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-secondary"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -71,7 +71,7 @@ function FavoritesPage() {
             ))}
           </ul>
         ) : (
-          <EmptyState icon={Bookmark} title="Aucun favori" description="Garde ici les publications que tu veux retrouver." />
+          <EmptyState icon={Bookmark} title="Aucun favori" description="Touche « ⋯ » sur une publication pour la garder ici." action={<Link to="/bois" className="inline-flex h-11 items-center rounded-xl bg-ember px-4 text-sm font-semibold text-primary-foreground">Voir le fil</Link>} />
         )}
       </div>
     </div>

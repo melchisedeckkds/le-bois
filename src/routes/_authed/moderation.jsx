@@ -79,7 +79,7 @@ function ModerationPage() {
   return (
     <div className="sm:px-2">
       <header className="px-4 pb-4 pt-5 sm:px-2">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Modération</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Modération</p>
         <h1 className="mt-1 font-heading text-2xl font-bold">Tenir le bois</h1>
       </header>
 
@@ -99,7 +99,7 @@ function ModerationPage() {
               ].map((item) => (
                 <div key={item.label} className="rounded-xl border border-border bg-card/40 p-3">
                   <p className="font-heading text-xl font-bold">{item.value}</p>
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{item.label}</p>
+                  <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{item.label}</p>
                 </div>
               ))}
             </div>
@@ -113,7 +113,7 @@ function ModerationPage() {
               <ul className="space-y-2">
                 {reports.map((report) => (
                   <li key={report.id} className="rounded-xl border border-border bg-card/40 p-3">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span className="rounded-full border border-rose-400/40 bg-rose-400/10 px-2 py-0.5 text-rose-300">
                         {REASON_LABEL[report.reason] || report.reason}
                       </span>

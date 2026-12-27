@@ -25,17 +25,14 @@ function TribunalsPage() {
   return (
     <div className="sm:px-2">
       <header className="px-4 pb-4 pt-5 sm:px-2">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Tribunaux</p>
-        <h1 className="mt-1 font-heading text-2xl font-bold">Le bois juge</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Deux camps, des arguments, un vote anonyme. On débat l’idée, jamais la personne.
-        </p>
+        <h1 className="font-heading text-2xl font-bold">Tribunaux</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Débats : choisis un camp et donne ton avis. On débat l’idée, jamais la personne.</p>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="mt-4 flex h-10 items-center gap-2 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground"
+          className="mt-4 flex h-11 items-center gap-2 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground"
         >
-          <Plus className="h-4 w-4" strokeWidth={2} /> Ouvrir un tribunal
+          <Plus className="h-4 w-4" strokeWidth={2} /> Lancer un débat
         </button>
       </header>
 
@@ -66,9 +63,9 @@ function TribunalsPage() {
                   <button
                     type="button"
                     onClick={() => setCreateOpen(true)}
-                    className="h-10 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground"
+                    className="h-11 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground"
                   >
-                    Ouvrir un tribunal
+                    Lancer un débat
                   </button>
                 }
               />

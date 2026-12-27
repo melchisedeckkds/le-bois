@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { PenLine, Plus, Scale } from "lucide-react";
-import Composer from "@/components/Composer";
+import { PenLine, SlidersHorizontal } from "lucide-react";
+import { openCompose } from "@/lib/compose";
+import LiveTribunal from "@/components/LiveTribunal";
 import EmptyState from "@/components/EmptyState";
+import Hint from "@/components/Hint";
 import PostCard from "@/components/PostCard";
 import { listFeed } from "@/lib/fn/posts";
 import { clearFeedPending, feedGate, setFeedFrozen } from "@/lib/live";
@@ -54,7 +56,7 @@ function FeedPage() {
   const newPosts = useNewPostsPill();
   const [filter, setFilter] = useState("pour-toi");
   const [kind, setKind] = useState("");
-  const [composerOpen, setComposerOpen] = useState(false);
+  const [showKinds, setShowKinds] = useState(false);
 
   const { data, isLoading, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["feed", filter, kind],
@@ -81,60 +83,59 @@ function FeedPage() {
           ↑ Nouveau bois
         </button>
       ) : null}
-      <header className="px-4 pb-3 pt-5 sm:px-2">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Bois du jour</p>
-        <h1 className="mt-1 font-heading text-2xl font-bold">Le Bois</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Ce qui se passe sur le campus, à visage découvert ou sous ton masque.
-        </p>
-      </header>
+      <h1 className="sr-only">Accueil</h1>
+      <Hint id="identite" className="mx-4 mt-3 sm:mx-2">Chill, c’est ton nom. Mesquin, c’est ton pseudo anonyme. Tu choisis en publiant.</Hint>
+      <button
+        type="button"
+        onClick={() => openCompose("discussion")}
+        className="mx-4 mt-3 flex min-h-14 w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-secondary px-4 text-left sm:mx-2 sm:w-[calc(100%-1rem)]"
+      >
+        <PenLine className="h-5 w-5 shrink-0 text-ember" strokeWidth={1.75} />
+        <span className="text-base text-muted-foreground">Quoi de neuf dans le bois ?</span>
+      </button>
 
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-2 sm:px-2">
+      <div className="mt-1 flex items-center border-b border-border px-4 sm:px-2">
         {FILTERS.map((item) => (
           <button
             key={item.id}
             type="button"
+            aria-pressed={filter === item.id}
             onClick={() => setFilter(item.id)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-              filter === item.id ? "bg-ember text-primary-foreground" : "border border-border text-muted-foreground"
+            className={`min-h-11 shrink-0 border-b-2 px-2 text-sm ${
+              filter === item.id ? "border-ember font-semibold text-foreground" : "border-transparent text-muted-foreground"
             }`}
           >
             {item.label}
           </button>
         ))}
-      </div>
-
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 pb-3 sm:px-2">
-        {RUBRIQUES.map((item) => (
-          <button
-            key={item.id || "tout"}
-            type="button"
-            onClick={() => setKind(item.id)}
-            className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-              kind === item.id ? "border-copper/60 bg-copper/10 text-copper" : "border-border text-muted-foreground"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-        <Link
-          to="/tribunaux"
-          className="flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground"
+        <button
+          type="button"
+          aria-expanded={showKinds}
+          aria-label="Filtrer par type"
+          onClick={() => setShowKinds((value) => !value)}
+          className={`ml-auto grid h-11 w-11 place-items-center rounded-lg ${kind ? "text-ember" : "text-muted-foreground"}`}
         >
-          <Scale className="h-3 w-3" /> Tribunaux
-        </Link>
+          <SlidersHorizontal className="h-5 w-5" strokeWidth={1.75} />
+        </button>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setComposerOpen(true)}
-        className="mx-4 mb-3 flex w-[calc(100%-2rem)] items-center gap-3 rounded-xl border border-border bg-card/50 px-4 py-3 text-left sm:mx-2 sm:w-[calc(100%-1rem)]"
-      >
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-ember/15 text-ember">
-          <PenLine className="h-4 w-4" strokeWidth={1.75} />
-        </span>
-        <span className="text-sm text-muted-foreground">Qu’est-ce qui se passe dans le bois ?</span>
-      </button>
+      {showKinds || kind ? (
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2 sm:px-2">
+          {RUBRIQUES.map((item) => (
+            <button
+              key={item.id || "tout"}
+              type="button"
+              aria-pressed={kind === item.id}
+              onClick={() => setKind(item.id)}
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm ${
+                kind === item.id ? "border-ember bg-ember/15 text-ember" : "border-border text-muted-foreground"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {isLoading ? (
         <div className="space-y-3 px-4 sm:px-2">
@@ -144,15 +145,17 @@ function FeedPage() {
         </div>
       ) : posts.length ? (
         <div className="space-y-3 pb-4 sm:space-y-4">
-          {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              myReaction={reactions[post.id] ?? null}
-              myVote={votes[post.id] ?? null}
-              mine={mineIds.has(post.id)}
-              onChanged={refetch}
-            />
+          {posts.map((post, index) => (
+            <Fragment key={post.id}>
+              <PostCard
+                post={post}
+                myReaction={reactions[post.id] ?? null}
+                myVote={votes[post.id] ?? null}
+                mine={mineIds.has(post.id)}
+                onChanged={refetch}
+              />
+              {index === Math.min(2, posts.length - 1) && !kind ? <LiveTribunal /> : null}
+            </Fragment>
           ))}
           {hasNextPage ? (
             <div className="px-4 text-center">
@@ -180,26 +183,16 @@ function FeedPage() {
             action={
               <button
                 type="button"
-                onClick={() => setComposerOpen(true)}
-                className="h-10 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground"
+                onClick={() => openCompose()}
+                className="h-11 rounded-xl bg-ember px-4 font-heading text-sm font-semibold text-primary-foreground"
               >
-                Écrire le premier post
+                Publier quelque chose
               </button>
             }
           />
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => setComposerOpen(true)}
-        aria-label="Nouvelle publication"
-        className="fixed bottom-20 right-4 z-20 grid h-14 w-14 place-items-center rounded-full bg-ember text-primary-foreground shadow-lg shadow-black/40 lg:hidden"
-      >
-        <Plus className="h-6 w-6" strokeWidth={2} />
-      </button>
-
-      <Composer open={composerOpen} onOpenChange={setComposerOpen} />
     </div>
   );
 }

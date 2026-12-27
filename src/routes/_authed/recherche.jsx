@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
 import GroupCard from "@/components/coins/GroupCard";
 import PostCard from "@/components/PostCard";
+import PeopleSearch from "@/components/PeopleSearch";
 import { searchAll } from "@/lib/fn/posts";
 
 export const Route = createFileRoute("/_authed/recherche")({
@@ -29,7 +30,7 @@ function SearchPage() {
   return (
     <div className="sm:px-2">
       <header className="px-4 pb-4 pt-5 sm:px-2">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Recherche</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Recherche</p>
         <h1 className="mt-1 font-heading text-2xl font-bold">Chercher dans le bois</h1>
       </header>
 
@@ -58,6 +59,12 @@ function SearchPage() {
       </form>
 
       <div className="px-4 pb-6 pt-4 sm:px-2">
+        {query.length >= 2 ? (
+          <section className="mb-4">
+            <h2 className="font-heading text-sm font-semibold text-muted-foreground">Personnes</h2>
+            <PeopleSearch term={query} />
+          </section>
+        ) : null}
         {query.length < 2 ? (
           <EmptyState
             icon={Search}
@@ -73,7 +80,7 @@ function SearchPage() {
         ) : empty ? (
           <EmptyState
             icon={Search}
-            title="Rien sur ce mot"
+            title="Aucune publication ni Coin sur ce mot"
             description={`Aucun résultat pour « ${query} ». Essaie un autre mot.`}
           />
         ) : (

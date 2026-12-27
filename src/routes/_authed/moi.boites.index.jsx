@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Compass, Mailbox, Plus } from "lucide-react";
+import { ChevronRight, Compass, Mailbox, Plus, Share2 } from "lucide-react";
 import BoxFormSheet from "@/components/boxes/BoxFormSheet";
+import Hint from "@/components/Hint";
 import { ChillGate, ErrorState, Skeleton, ghostButton, primaryButton } from "@/components/boxes/Parts";
-import EmptyState from "@/components/EmptyState";
-import { categoryOf, guestToken } from "@/lib/boxes";
+import ShareCardSheet from "@/components/boxes/ShareCardSheet";
+import { boxUrl, categoryOf, guestToken } from "@/lib/boxes";
 import { listMyBoxes, listSent } from "@/lib/fn/boxes";
 
 export const Route = createFileRoute("/_authed/moi/boites/")({
   component: () => (
     <div className="px-4 py-5 sm:px-2">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
+      <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
       <h1 className="mb-4 mt-1 font-heading text-2xl font-bold">Ma boîte à bois</h1>
+      <Hint id="boite" className="mb-4">Partage ton lien : les messages arrivent ici et tu es le seul à les lire.</Hint>
       <ChillGate><MyBoxes /></ChillGate>
       <SentMessages />
     </div>
@@ -24,6 +26,7 @@ export const STATUS_LABELS = { active: "Active", suspended: "Suspendue", closed:
 
 function MyBoxes() {
   const [creating, setCreating] = useState(false);
+  const [sharing, setSharing] = useState(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["box", "mine"], queryFn: () => listMyBoxes(), refetchInterval: 45000 });
@@ -32,9 +35,11 @@ function MyBoxes() {
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setCreating(true)} className={primaryButton}>
-          <Plus className="h-4 w-4" /> Nouvelle boîte
-        </button>
+        {boxes.length ? (
+          <button type="button" onClick={() => setCreating(true)} className={primaryButton}>
+            <Plus className="h-4 w-4" /> Créer une autre boîte
+          </button>
+        ) : null}
         <Link to="/boites" className={`${ghostButton} h-11`}>
           <Compass className="h-4 w-4" /> Explorer les boîtes
         </Link>
@@ -46,8 +51,8 @@ function MyBoxes() {
       ) : boxes.length ? (
         <ul className="space-y-3">
           {boxes.map((box) => (
-            <li key={box.id}>
-              <Link to="/moi/boites/$boxId" params={{ boxId: box.id }} className="flex items-center gap-3 rounded-2xl border border-border bg-card/50 p-4">
+            <li key={box.id} className="rounded-2xl bg-card p-4">
+              <Link to="/moi/boites/$boxId" params={{ boxId: box.id }} className="flex items-center gap-3">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-heading text-base font-semibold">{box.title}</span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -65,12 +70,31 @@ function MyBoxes() {
                 ) : null}
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </Link>
+              {box.status === "active" ? (
+                <button type="button" onClick={() => setSharing(box)} className={`${primaryButton} mt-3 w-full`}>
+                  <Share2 className="h-4 w-4" /> Partager ma boîte
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState icon={Mailbox} title="Aucune boîte pour l’instant" description="Crée ta boîte, partage son lien et reçois des messages sous masque." />
+        <div className="rounded-2xl bg-card p-5 text-center">
+          <Mailbox className="mx-auto h-8 w-8 text-ember" strokeWidth={1.5} />
+          <h2 className="mt-3 font-heading text-lg font-semibold">Reçois des messages anonymes !</h2>
+          <p className="mt-2 rounded-xl bg-secondary p-3 text-sm">
+            <span className="mr-2 text-xs uppercase tracking-wider text-muted-foreground">Exemple</span>« Tu expliques super bien, merci. »
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">Partage ton lien. Toi seul lis, puis tu choisis quoi publier.</p>
+          <button type="button" onClick={() => setCreating(true)} className={`${primaryButton} mt-4 w-full`}>Créer ma boîte</button>
+        </div>
       )}
+      <ShareCardSheet
+        open={Boolean(sharing)}
+        onClose={() => setSharing(null)}
+        url={sharing ? boxUrl(sharing.slug, { code: sharing.visibility === "private" ? sharing.invite_code : undefined }) : ""}
+        card={{ templates: ["invitation"], category: categoryOf(sharing?.category).label, title: sharing?.title || "", message: sharing?.welcome || sharing?.description || "Écris-moi ce que tu n’oses pas dire en face." }}
+      />
       <BoxFormSheet
         open={creating}
         onClose={() => setCreating(false)}

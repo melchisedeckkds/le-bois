@@ -30,7 +30,7 @@ function SideArguments({ side, label, tone, argumentsList }) {
               <li key={argument.id} className="flex items-start gap-2.5">
                 <PersonaAvatar identity={who} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {argument.author_kind === "mesquin" ? argument.author_handle : `@${argument.author_handle}`}
                   </p>
                   <p className="mt-0.5 whitespace-pre-line text-sm leading-relaxed">{argument.body}</p>
@@ -85,7 +85,7 @@ function TribunalPage() {
   return (
     <div className="pb-6 sm:px-2">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
-        <Link to="/tribunaux" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/tribunaux" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">Le tribunal</h1>
@@ -95,7 +95,7 @@ function TribunalPage() {
       <div className="mx-4 rounded-2xl border border-border bg-card/50 p-4 sm:mx-0">
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-heading text-lg font-bold leading-snug">{tribunal.title}</h2>
-          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs uppercase tracking-wider text-muted-foreground">
             {closed ? "Clos" : "Ouvert"}
           </span>
         </div>
@@ -103,7 +103,7 @@ function TribunalPage() {
         {tribunal.description ? (
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{tribunal.description}</p>
         ) : null}
-        <p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="mt-3 text-xs uppercase tracking-[0.16em] text-muted-foreground">
           Ouvert par {tribunal.creator_kind === "mesquin" ? tribunal.creator_handle : `@${tribunal.creator_handle}`}
         </p>
       </div>
@@ -123,9 +123,9 @@ function TribunalPage() {
                 myVote === item.side ? "ring-2 ring-ember/60" : ""
               }`}
             >
-              <span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Camp {item.side}</span>
+              <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Camp {item.side}</span>
               <span className="font-heading text-sm font-semibold">{item.label}</span>
-              <span className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Vote className="h-3 w-3" strokeWidth={1.75} />
                 {myVote ? (myVote === item.side ? "Ton vote" : "Voté") : "Voter"}
               </span>

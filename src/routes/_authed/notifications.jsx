@@ -63,7 +63,7 @@ function NotificationsPage() {
     <div className="sm:px-2">
       <header className="flex items-start justify-between gap-3 px-4 pb-4 pt-5 sm:px-2">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Notifications</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Notifications</p>
           <h1 className="mt-1 font-heading text-2xl font-bold">Ce qui t’attend</h1>
         </div>
         {unread > 0 ? (
@@ -112,7 +112,7 @@ function NotificationsPage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm leading-relaxed">{row.text}</span>
-                      <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(row.created_date), { addSuffix: true, locale: fr })}
                       </span>
                     </span>

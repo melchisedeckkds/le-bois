@@ -76,10 +76,10 @@ function GroupRoomPage() {
       <div className="rounded-2xl border border-border bg-card/50 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{group.category || "Campus"}</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{group.category || "Campus"}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{group.description || "Pas de description."}</p>
           </div>
-          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs uppercase tracking-wider text-muted-foreground">
             {ACCESS_LABEL[group.access] || group.access}
           </span>
         </div>
@@ -105,7 +105,7 @@ function GroupRoomPage() {
 
         {group.rules ? (
           <div className="mt-3 rounded-xl border border-border bg-secondary/30 p-3">
-            <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} /> Règles du coin
             </p>
             <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{group.rules}</p>
@@ -187,7 +187,7 @@ function GroupRoomPage() {
   return (
     <div className="pb-6 sm:px-2">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
-        <Link to="/coins" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/coins" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">{group.name}</h1>

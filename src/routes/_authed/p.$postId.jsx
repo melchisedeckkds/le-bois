@@ -8,6 +8,7 @@ import PostCard from "@/components/PostCard";
 import ReportDialog from "@/components/ReportDialog";
 import { addComment, getPost, listComments } from "@/lib/fn/posts";
 import { activeIdentity } from "@/lib/session";
+import IdentityChoice from "@/components/publish/IdentityChoice";
 import { useIdentity } from "@/lib/useIdentity";
 
 export const Route = createFileRoute("/_authed/p/$postId")({
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/_authed/p/$postId")({
 function PostPage() {
   const { postId } = Route.useParams();
   const { profile } = useIdentity();
-  const identity = activeIdentity(profile);
+  const sessionIdentity = activeIdentity(profile);
+  const [chosen, setChosen] = useState(null);
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState(null);
   const [reportTarget, setReportTarget] = useState(null);
@@ -32,9 +34,12 @@ function PostPage() {
     queryFn: () => listComments({ data: { postId } }),
   });
 
+  const ownMask = Boolean(postQuery.data?.mine) && postQuery.data?.post?.author_kind === "mesquin";
+  const who = chosen || (ownMask ? "mesquin" : sessionIdentity.kind);
+
   const mutation = useMutation({
     mutationFn: () =>
-      addComment({ data: { postId, parentId: replyTo?.id || "", body, identity: identity.kind } }),
+      addComment({ data: { postId, parentId: replyTo?.id || "", body, identity: who } }),
     onSuccess: () => {
       setBody("");
       setReplyTo(null);
@@ -66,7 +71,7 @@ function PostPage() {
   return (
     <div className="pb-6 sm:px-2">
       <div className="flex items-center gap-2 px-4 pb-2 pt-4 sm:px-0">
-        <Link to="/bois" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/bois" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="font-heading text-lg font-semibold">La discussion</h1>
@@ -82,9 +87,12 @@ function PostPage() {
         </h2>
 
         <div className="mt-3 rounded-xl border border-border bg-card/50 p-3">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            Tu commentes en {identity.kind === "mesquin" ? `Mesquin · ${identity.handle}` : `Chill · @${identity.handle}`}
-          </p>
+          <IdentityChoice value={who} onChange={setChosen} profile={profile} />
+          {ownMask && who === "chill" ? (
+            <p role="alert" className="mt-2 rounded-lg border border-amber-400/40 bg-amber-400/10 p-2 text-sm">
+              C’est ta publication sous masque : répondre en Chill montrerait que c’est toi.
+            </p>
+          ) : null}
           {replyTo ? (
             <div className="mt-2 flex items-center justify-between rounded-lg bg-secondary px-2 py-1 text-xs">
               <span className="truncate text-muted-foreground">Réponse à {replyTo.author_handle}</span>
@@ -97,7 +105,8 @@ function PostPage() {
             value={body}
             onChange={(event) => setBody(event.target.value.slice(0, 1000))}
             rows={3}
-            placeholder="Ajoute ta voix."
+            placeholder="Ta réponse"
+            aria-label="Ta réponse"
             className="mt-2 w-full resize-none rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember"
           />
           <button
@@ -106,7 +115,7 @@ function PostPage() {
             onClick={() => mutation.mutate()}
             className="mt-2 h-10 w-full rounded-lg bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
-            {mutation.isPending ? "Envoi…" : "Commenter"}
+            {mutation.isPending ? "Envoi…" : who === "mesquin" ? "Répondre en anonyme" : "Répondre sous mon nom"}
           </button>
         </div>
 

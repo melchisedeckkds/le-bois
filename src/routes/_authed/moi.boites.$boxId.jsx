@@ -88,7 +88,11 @@ function ManageBox() {
         {box.moderated ? " (modération)" : ""} · {box.message_count} reçu(s) · {box.view_count} vue(s)
       </p>
 
-      <div className="mt-3 rounded-xl border border-border bg-card/50 p-3">
+      <button type="button" onClick={() => setPanel("share")} className={`${primaryButton} mt-3 w-full`}>
+        <Share2 className="h-4 w-4" /> Partager ma boîte
+      </button>
+      <details className="mt-2 rounded-xl bg-card px-3 pb-1">
+        <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium">Gérer la boîte : lien, réglages, accès</summary>
         <p className="break-all text-xs text-muted-foreground">{link}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={async () => ((await copyText(link)) ? toast.success("Lien copié.") : toast.message(link))} className={ghostButton}>
@@ -128,7 +132,7 @@ function ManageBox() {
             Supprimer
           </button>
         </div>
-      </div>
+      </details>
 
       <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist">
         {TABS.map(([id, label]) => (

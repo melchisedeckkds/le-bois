@@ -22,11 +22,11 @@ function TaggedPage() {
   return (
     <div className="sm:px-2">
       <header className="flex items-center gap-2 px-4 pb-2 pt-5 sm:px-2">
-        <Link to="/moi" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/moi" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
           <h1 className="font-heading text-2xl font-bold">Bois où je suis tagué</h1>
         </div>
       </header>

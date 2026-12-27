@@ -62,7 +62,7 @@ function PrivacyPage() {
   return (
     <div className="pb-6 sm:px-2">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
-        <Link to="/moi" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/moi" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="font-heading text-lg font-semibold">Confidentialité</h1>

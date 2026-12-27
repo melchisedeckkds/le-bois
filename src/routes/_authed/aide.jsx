@@ -29,7 +29,7 @@ function HelpPage() {
   return (
     <div className="sm:px-2">
       <header className="px-4 pb-4 pt-5 sm:px-2">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Aide</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Aide</p>
         <h1 className="mt-1 font-heading text-2xl font-bold">Le dico du bois</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Les mots du campus et les règles qui tiennent le bois debout.

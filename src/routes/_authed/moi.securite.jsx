@@ -83,11 +83,11 @@ function SecurityPage() {
   return (
     <div className="sm:px-2">
       <header className="flex items-center gap-2 px-4 pb-4 pt-5 sm:px-2">
-        <Link to="/moi" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/moi" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Moi</p>
           <h1 className="font-heading text-2xl font-bold">Sécurité du compte</h1>
         </div>
       </header>
@@ -110,7 +110,7 @@ function SecurityPage() {
           ) : enroll ? (
             <div className="mt-3 space-y-3">
               <img src={enroll.qr} alt="QR code à scanner" className="mx-auto h-44 w-44 rounded-lg bg-white p-2" />
-              <p className="break-all text-center text-[11px] text-muted-foreground">Clé manuelle : {enroll.secret}</p>
+              <p className="break-all text-center text-xs text-muted-foreground">Clé manuelle : {enroll.secret}</p>
               <Input inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres" value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-11 text-center tracking-[0.4em]" />
               <button type="button" disabled={busy || code.length < 6} onClick={confirm}

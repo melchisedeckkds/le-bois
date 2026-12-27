@@ -37,7 +37,7 @@ function MesquinPage() {
   return (
     <div className="pb-6 sm:px-2">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
-        <Link to="/moi" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/moi" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="font-heading text-lg font-semibold">Mes deux visages</h1>
@@ -58,7 +58,7 @@ function MesquinPage() {
               <p className="truncate text-xs text-muted-foreground">@{profile.chill_handle} · ton nom public</p>
             </div>
             {profile.identity_mode === "chill" ? (
-              <span className="text-[10px] uppercase tracking-wider text-ember">actif</span>
+              <span className="text-xs uppercase tracking-wider text-ember">actif</span>
             ) : (
               <button
                 type="button"
@@ -88,7 +88,7 @@ function MesquinPage() {
               </p>
             </div>
             {profile.identity_mode === "mesquin" ? (
-              <span className="text-[10px] uppercase tracking-wider text-mist">actif</span>
+              <span className="text-xs uppercase tracking-wider text-mist">actif</span>
             ) : (
               <button
                 type="button"
@@ -130,7 +130,7 @@ function MesquinPage() {
                 >
                   <PersonaAvatar identity={{ kind: "mesquin", handle: row.alias, avatar: row.avatar }} size="sm" />
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">{row.alias}</span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {row.retired ? "retiré" : "en cours"}
                   </span>
                 </li>

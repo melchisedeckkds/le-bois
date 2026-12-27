@@ -89,7 +89,7 @@ function SettingsPage() {
   return (
     <div className="pb-6 sm:px-2">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-0">
-        <Link to="/moi" aria-label="Retour" className="grid h-9 w-9 place-items-center rounded-lg hover:bg-secondary">
+        <Link to="/moi" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="font-heading text-lg font-semibold">Paramètres</h1>
@@ -118,7 +118,7 @@ function SettingsPage() {
             handle={profile.chill_handle}
             onChange={changeAvatar}
           />
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             Visible avec ton identité Chill uniquement. Ton masque Mesquin n'a jamais de photo.
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -182,7 +182,7 @@ function SettingsPage() {
               <span className={`block h-5 w-5 rounded-full bg-white transition-transform ${profile.tag_policy === "nobody" ? "" : "translate-x-5"}`} />
             </span>
           </button>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             Cela n’empêche pas quelqu’un d’écrire ton nom dans un texte : pour cela, utilise « Signaler ».
           </p>
         </section>
