@@ -54,7 +54,7 @@ export function MfaChallenge({ returnTo = "/bois" }) {
           </InputOTP>
         </div>
         <SubmitButton busy={busy} busyLabel="Vérification…" disabled={busy || code.length < 6 || !factorId}>
-          Valider
+          Vérifier mon code
         </SubmitButton>
         <button
           type="button"
