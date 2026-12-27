@@ -19,17 +19,17 @@ export default function TribunalCard({ tribunal }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Tribunal</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Tribunal</p>
           <h3 className="mt-0.5 font-heading text-base font-semibold leading-snug">{tribunal.title}</h3>
         </div>
-        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${status.style}`}>
+        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs uppercase tracking-wider ${status.style}`}>
           {status.label}
         </span>
       </div>
 
       <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{tribunal.question}</p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full border border-sky-400/40 bg-sky-400/10 px-2 py-0.5 text-sky-300">
           {tribunal.side_a}
         </span>

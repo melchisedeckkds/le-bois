@@ -24,7 +24,7 @@ export default function ArgumentComposer({ tribunal, onPosted }) {
 
   return (
     <div className="rounded-2xl border border-border bg-card/50 p-4">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
         Tu plaides en {identity.kind === "mesquin" ? `Mesquin · ${identity.handle}` : `Chill · @${identity.handle}`}
       </p>
 
