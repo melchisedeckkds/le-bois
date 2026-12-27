@@ -90,7 +90,7 @@ function OnboardingPage() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[50vh] ember-glow" />
       <div className="relative mx-auto w-full max-w-lg">
         <BrandMark />
-        <p className="mt-3 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+        <p className="mt-3 text-xs uppercase tracking-[0.22em] text-muted-foreground">
           Étape {step} sur 3 · 18 ans et +
         </p>
 
@@ -132,7 +132,7 @@ function OnboardingPage() {
               onClick={next}
               className="mt-6 h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground"
             >
-              Continuer
+              Créer mon profil
             </button>
           </section>
         ) : null}
