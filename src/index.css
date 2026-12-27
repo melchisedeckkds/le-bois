@@ -6,33 +6,33 @@
   /* LE BOIS — thème sombre par défaut : braise sur charbon. */
   :root {
     --background: 24 14% 7%;
-    --foreground: 33 33% 94%;
+    --foreground: 30 29% 95%;
     --card: 26 14% 10%;
     --card-foreground: 33 33% 94%;
     --popover: 26 14% 10%;
     --popover-foreground: 33 33% 94%;
-    --primary: 21 100% 60%;
+    --primary: 22 79% 57%;
     --primary-foreground: 24 14% 7%;
-    --secondary: 24 15% 13%;
+    --secondary: 25 20% 12%;
     --secondary-foreground: 33 33% 94%;
-    --muted: 24 15% 13%;
-    --muted-foreground: 30 8% 62%;
+    --muted: 25 20% 12%;
+    --muted-foreground: 28 8% 63%;
     --accent: 26 15% 16%;
     --accent-foreground: 33 33% 94%;
     --destructive: 0 70% 67%;
     --destructive-foreground: 24 14% 7%;
     --border: 26 14% 20%;
     --input: 26 14% 20%;
-    --ring: 21 100% 60%;
+    --ring: 22 79% 57%;
 
-    --ember: 21 100% 60%;
+    --ember: 22 79% 57%;
     --copper: 31 59% 59%;
     --mist: 208 20% 64%;
     --success: 148 39% 49%;
     --warning: 43 75% 57%;
     --danger: 0 70% 67%;
 
-    --chart-1: 21 100% 60%;
+    --chart-1: 22 79% 57%;
     --chart-2: 31 59% 59%;
     --chart-3: 208 20% 64%;
     --chart-4: 148 39% 49%;
@@ -46,12 +46,12 @@
 
     --sidebar-background: 26 14% 9%;
     --sidebar-foreground: 33 20% 85%;
-    --sidebar-primary: 21 100% 60%;
+    --sidebar-primary: 22 79% 57%;
     --sidebar-primary-foreground: 24 14% 7%;
     --sidebar-accent: 24 15% 14%;
     --sidebar-accent-foreground: 33 33% 94%;
     --sidebar-border: 26 14% 18%;
-    --sidebar-ring: 21 100% 60%;
+    --sidebar-ring: 22 79% 57%;
   }
 
   /* Thème clair — cendre claire, même braise. */
