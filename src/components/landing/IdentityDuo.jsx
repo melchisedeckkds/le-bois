@@ -10,13 +10,13 @@ function IdentityCard({ tone, icon: Icon, kicker, handle, caption, note, badge }
     >
       <div className="flex items-center justify-between">
         <span
-          className={`font-heading text-[11px] font-semibold uppercase tracking-[0.18em] ${
+          className={`font-heading text-xs font-semibold uppercase tracking-[0.18em] ${
             isChill ? "text-ember" : "text-mist"
           }`}
         >
           {kicker}
         </span>
-        <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{badge}</span>
+        <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{badge}</span>
       </div>
       <div className="mt-4 flex items-center gap-3">
         <span
@@ -39,7 +39,7 @@ function IdentityCard({ tone, icon: Icon, kicker, handle, caption, note, badge }
 export default function IdentityDuo() {
   return (
     <div className="rounded-[22px] border border-border bg-card/80 p-4 shadow-2xl shadow-black/40 backdrop-blur">
-      <p className="mb-3 text-center text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="mb-3 text-center text-xs uppercase tracking-[0.2em] text-muted-foreground">
         Un compte, deux identités
       </p>
       <div className="space-y-3">
@@ -54,7 +54,7 @@ export default function IdentityDuo() {
         />
         <div className="flex items-center gap-3">
           <div className="hairline" />
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">
             <ArrowLeftRight className="h-3 w-3" strokeWidth={1.75} />
             bascule
           </span>
