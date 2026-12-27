@@ -4,7 +4,7 @@ export function BucheronBadge() {
   return (
     <span
       title="Ce bois tague quelqu’un"
-      className="rounded-full border border-ember/50 bg-ember/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ember"
+      className="rounded-full border border-ember/50 bg-ember/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-ember"
     >
       Bûcheron
     </span>
@@ -15,7 +15,7 @@ export function BucheBadge({ title = "Personne taguée dans ce bois" }) {
   return (
     <span
       title={title}
-      className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300"
+      className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-amber-300"
     >
       Bûche
     </span>

@@ -2,19 +2,32 @@ import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AtSign, ImagePlus, X } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/media";
-import { COMMUNITIES, FORMATS } from "@/lib/constants";
-import { switchIdentity } from "@/lib/fn/identity";
+import IdentityChoice from "@/components/publish/IdentityChoice";
+import { COMMUNITIES } from "@/lib/constants";
 import { createPost, searchChill } from "@/lib/fn/posts";
-import { activeIdentity } from "@/lib/session";
 import { useIdentity } from "@/lib/useIdentity";
 
-export default function Composer({ open, onOpenChange }) {
-  const { profile, refresh } = useIdentity();
+const COPY = {
+  discussion: { title: "Nouvelle publication", placeholder: "Quoi de neuf dans le bois ?" },
+  confession: { title: "Confession", placeholder: "Dis ce que tu gardes pour toi." },
+  question: { title: "Poser une question", placeholder: "Qu’est-ce que tu veux demander ?" },
+  poll: { title: "Nouveau sondage", placeholder: "Ta question (ex. : on révise où ?)" },
+  ragot: { title: "Ragot", placeholder: "Dis-le comme une rumeur, pas comme un fait." },
+};
+
+export default function Composer({ open, onOpenChange, format = "discussion", onChangeFormat }) {
+  const navigate = useNavigate();
+  const { profile } = useIdentity();
   const queryClient = useQueryClient();
-  const identity = activeIdentity(profile);
-  const [kind, setKind] = useState("discussion");
+  const [short, setShort] = useState(false);
+  // Choix explicite pour cette publication seulement. Une confession part en Mesquin tant qu'on ne dit pas le contraire.
+  const [chosen, setChosen] = useState(null);
+  const who = chosen || (format === "confession" ? "mesquin" : profile?.identity_mode || "chill");
+  useEffect(() => setChosen(null), [format]);
+  const express = format === "discussion" && short;
   const [body, setBody] = useState("");
   const [community, setCommunity] = useState(COMMUNITIES[0]);
   const [media, setMedia] = useState([]);
@@ -25,15 +38,17 @@ export default function Composer({ open, onOpenChange }) {
   const [mentions, setMentions] = useState([]);
   const [caret, setCaret] = useState(0);
   const [debounced, setDebounced] = useState("");
-  const limit = kind === "express" ? 280 : 2000;
+  const limit = express ? 280 : 2000;
 
-  const close = () => {
-    onOpenChange(false);
+  // Fermer garde le brouillon (un geste involontaire ne doit rien effacer) ; publier le vide.
+  const close = () => onOpenChange(false);
+  const reset = () => {
     setBody("");
     setMedia([]);
     setOptions(["", ""]);
-    setKind("discussion");
     setMentions([]);
+    setShort(false);
+    setChosen(null);
   };
 
   // @pseudo en cours de saisie → suggestions d'identités Chill (les masques Mesquin n'apparaissent jamais)
@@ -83,21 +98,24 @@ export default function Composer({ open, onOpenChange }) {
     mutationFn: () =>
       createPost({
         data: {
-          kind,
-          body,
-          identity: identity.kind,
+          kind: express ? "express" : format === "discussion" && media.length ? "media" : format,
+          body: body.slice(0, limit),
+          identity: who,
           community: community === "Général" ? "" : community,
           mentions: activeMentions,
           mediaUris: media.map((item) => item.uri),
           mediaBytes: media.reduce((sum, item) => sum + item.bytes, 0),
-          pollOptions: kind === "poll" ? options : [],
+          pollOptions: format === "poll" ? options : [],
           pollMultiple: false,
         },
       }),
     onSuccess: () => {
-      toast.success(`Publié en ${identity.kind === "mesquin" ? "Mesquin" : "Chill"}.`);
+      toast.success(who === "mesquin" ? "Publié en anonyme." : "Publié sous ton nom.");
       queryClient.invalidateQueries({ queryKey: ["feed"] });
+      reset();
       close();
+      // On publie depuis n’importe quel écran : on ramène au fil pour voir le résultat.
+      navigate({ to: "/bois" });
     },
     onError: (error) => toast.error(error?.message || "Publication impossible."),
   });
@@ -120,48 +138,9 @@ export default function Composer({ open, onOpenChange }) {
     }
   };
 
-  const toggleIdentity = async () => {
-    const next = identity.kind === "chill" ? "mesquin" : "chill";
-    await switchIdentity({ data: { mode: next } });
-    await refresh();
-  };
-
   const content = (
     <div className="space-y-4">
-      <button
-        type="button"
-        onClick={toggleIdentity}
-        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left ${
-          identity.kind === "mesquin" ? "border-mist/50 bg-mist/10" : "border-ember/50 bg-ember/10"
-        }`}
-      >
-        <span className="min-w-0">
-          <span className="block text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-            Tu publies en {identity.kind === "mesquin" ? "Mesquin" : "Chill"}
-          </span>
-          <span className="block truncate font-heading text-sm font-semibold">
-            {identity.kind === "mesquin" ? identity.handle : `@${identity.handle}`}
-          </span>
-        </span>
-        <span className="shrink-0 text-xs text-muted-foreground">Basculer</span>
-      </button>
-
-      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-        {FORMATS.map((format) => (
-          <button
-            key={format.id}
-            type="button"
-            onClick={() => setKind(format.id)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-              kind === format.id
-                ? "border-ember bg-ember text-primary-foreground"
-                : "border-border text-muted-foreground hover:bg-secondary"
-            }`}
-          >
-            {format.label}
-          </button>
-        ))}
-      </div>
+      <IdentityChoice value={who} onChange={setChosen} profile={profile} />
 
       <textarea
         ref={textRef}
@@ -172,13 +151,8 @@ export default function Composer({ open, onOpenChange }) {
         }}
         onSelect={(event) => setCaret(event.target.selectionStart ?? 0)}
         rows={5}
-        placeholder={
-          kind === "confession"
-            ? "Personne ne saura que c’est toi."
-            : kind === "ragot"
-              ? "Dis-le comme une rumeur, pas comme un fait."
-              : "Qu’est-ce qui se passe dans le bois ?"
-        }
+        aria-label={(COPY[format] || COPY.discussion).title}
+        placeholder={(COPY[format] || COPY.discussion).placeholder}
         className="w-full resize-none rounded-xl border border-border bg-background p-3 text-base leading-relaxed outline-none focus:border-ember"
       />
       {token && debounced.length >= 2 ? (
@@ -208,7 +182,7 @@ export default function Composer({ open, onOpenChange }) {
       {activeMentions.length ? (
         <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+            <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
               Bûche · {activeMentions.length}/3
             </span>
             {activeMentions.map((handle) => (
@@ -220,9 +194,9 @@ export default function Composer({ open, onOpenChange }) {
               </span>
             ))}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Les personnes taguées sont prévenues : elles pourront répondre, se retirer ou signaler.{" "}
-            {identity.kind === "mesquin"
+            {who === "mesquin"
               ? "Tu publies en Mesquin : elles verront le bois, mais rien ne te relie à ton compte."
               : "Tu publies en Chill : ton nom sera visible."}
           </p>
@@ -231,14 +205,14 @@ export default function Composer({ open, onOpenChange }) {
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          {kind === "ragot" ? "Sera marqué « information non vérifiée »." : "Pas de numéro, pas d’e-mail, pas d’adresse."}
+          {format === "ragot" ? "Sera marqué « information non vérifiée »." : "Pas de numéro, pas d’e-mail, pas d’adresse."}
         </span>
         <span>
           {body.length}/{limit}
         </span>
       </div>
 
-      {kind === "poll" ? (
+      {format === "poll" ? (
         <div className="space-y-2">
           {options.map((option, index) => (
             <input
@@ -248,14 +222,14 @@ export default function Composer({ open, onOpenChange }) {
                 setOptions((prev) => prev.map((value, position) => (position === index ? event.target.value : value)))
               }
               placeholder={`Option ${index + 1}`}
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-ember"
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-ember"
             />
           ))}
           {options.length < 6 ? (
             <button
               type="button"
               onClick={() => setOptions((prev) => [...prev, ""])}
-              className="text-xs font-medium text-ember"
+              className="min-h-11 text-sm font-medium text-ember"
             >
               + Ajouter une option
             </button>
@@ -281,23 +255,38 @@ export default function Composer({ open, onOpenChange }) {
           type="button"
           disabled={uploading || media.length >= 4}
           onClick={() => fileRef.current?.click()}
-          className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm disabled:opacity-50"
+          className="flex h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm disabled:opacity-50"
         >
           <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
-          {uploading ? "Envoi…" : "Image"}
+          {uploading ? "Envoi…" : "Photo"}
         </button>
         <button
           type="button"
           onClick={insertAt}
           aria-label="Taguer un Chill"
-          className="flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm"
+          className="flex h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm"
         >
           <AtSign className="h-4 w-4" strokeWidth={1.75} /> Taguer
         </button>
+        {format === "discussion" ? (
+          <button
+            type="button"
+            aria-pressed={short}
+            onClick={() => setShort((value) => !value)}
+            className={`h-11 rounded-lg border px-3 text-sm ${short ? "border-ember bg-ember/15 text-ember" : "border-border"}`}
+          >
+            Format court (280)
+          </button>
+        ) : null}
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={pickFiles} />
+      </div>
+
+      <label className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        Campus ou ville
         <select
           value={community}
           onChange={(event) => setCommunity(event.target.value)}
-          className="h-10 rounded-lg border border-border bg-background px-2 text-sm outline-none"
+          className="h-11 max-w-[60%] rounded-lg border border-border bg-background px-2 text-sm text-foreground outline-none"
         >
           {COMMUNITIES.map((item) => (
             <option key={item} value={item}>
@@ -305,9 +294,12 @@ export default function Composer({ open, onOpenChange }) {
             </option>
           ))}
         </select>
-        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={pickFiles} />
-      </div>
-
+      </label>
+      {onChangeFormat ? (
+        <button type="button" onClick={onChangeFormat} className="min-h-11 text-sm font-medium text-muted-foreground underline">
+          Choisir un autre format
+        </button>
+      ) : null}
     </div>
   );
 
@@ -318,7 +310,7 @@ export default function Composer({ open, onOpenChange }) {
       onClick={() => publish.mutate()}
       className="h-12 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
     >
-      {publish.isPending ? "Publication…" : "Fendre le bois"}
+      {publish.isPending ? "Publication…" : who === "mesquin" ? "Publier en anonyme" : "Publier sous mon nom"}
     </button>
   );
 
@@ -326,7 +318,7 @@ export default function Composer({ open, onOpenChange }) {
     <ResponsiveSheet
       open={open}
       onOpenChange={(value) => (value ? onOpenChange(true) : close())}
-      title="Que veux-tu fendre ?"
+      title={(COPY[format] || COPY.discussion).title}
       footer={footer}
     >
       {content}

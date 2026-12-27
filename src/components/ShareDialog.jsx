@@ -29,7 +29,7 @@ export default function ShareDialog({ open, onOpenChange, post, onShared }) {
     <ResponsiveSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Faire tourner le bois"
+      title="Partager"
       footer={
         <button
           type="button"
@@ -37,7 +37,7 @@ export default function ShareDialog({ open, onOpenChange, post, onShared }) {
           onClick={() => mutation.mutate()}
           className="h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
-          {mutation.isPending ? "Partage…" : "Partager"}
+          {mutation.isPending ? "Partage…" : "Repartager dans mon fil"}
         </button>
       }
     >

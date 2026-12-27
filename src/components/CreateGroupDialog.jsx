@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import ResponsiveSheet from "@/components/ui/responsive-sheet";
 import { createGroup } from "@/lib/fn/groups";
-import { activeIdentity } from "@/lib/session";
+import IdentityChoice from "@/components/publish/IdentityChoice";
 import { useIdentity } from "@/lib/useIdentity";
 
 const CATEGORIES = ["Campus", "Faculté", "Ville", "Quartier", "Entraide", "Passion"];
@@ -18,14 +18,15 @@ export default function CreateGroupDialog({ open, onOpenChange }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { profile } = useIdentity();
-  const identity = activeIdentity(profile);
+  const [chosen, setChosen] = useState(null);
+  const who = chosen || profile?.identity_mode || "chill";
   const [form, setForm] = useState({ name: "", description: "", category: CATEGORIES[0], access: "public", rules: "" });
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const mutation = useMutation({
     mutationFn: () =>
       createGroup({
-        data: { ...form, identity: identity.kind },
+        data: { ...form, identity: who },
       }),
     onSuccess: (result) => {
       toast.success("Ton coin est ouvert.");
@@ -77,16 +78,17 @@ export default function CreateGroupDialog({ open, onOpenChange }) {
         </select>
       </div>
       <p className="text-xs text-muted-foreground">{ACCESS.find((item) => item.id === form.access)?.hint}</p>
-      <textarea
-        value={form.rules}
-        onChange={(event) => set("rules", event.target.value.slice(0, 600))}
-        rows={2}
-        placeholder="Règles du coin (facultatif)"
-        className="w-full rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember"
-      />
-      <p className="text-xs text-muted-foreground">
-        Tu ouvres ce coin en {identity.kind === "mesquin" ? `Mesquin (${identity.handle})` : `Chill (@${identity.handle})`}.
-      </p>
+      <details>
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">Ajouter des règles (facultatif)</summary>
+        <textarea
+          aria-label="Règles du Coin"
+          value={form.rules}
+          onChange={(event) => set("rules", event.target.value.slice(0, 600))}
+          rows={2}
+          className="w-full rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-ember"
+        />
+      </details>
+      <IdentityChoice value={who} onChange={setChosen} profile={profile} />
     </div>
   );
 
@@ -97,12 +99,12 @@ export default function CreateGroupDialog({ open, onOpenChange }) {
       onClick={() => mutation.mutate()}
       className="h-11 w-full rounded-xl bg-ember font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
     >
-      {mutation.isPending ? "Ouverture…" : "Ouvrir le coin"}
+      {mutation.isPending ? "Création…" : "Créer mon Coin"}
     </button>
   );
 
   return (
-    <ResponsiveSheet open={open} onOpenChange={onOpenChange} title="Ouvrir un coin" footer={footer}>
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange} title="Créer un Coin" footer={footer}>
       {content}
     </ResponsiveSheet>
   );

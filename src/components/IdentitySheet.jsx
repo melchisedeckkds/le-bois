@@ -39,11 +39,11 @@ export default function IdentitySheet({ open, onOpenChange }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-heading text-sm font-semibold">Chill</span>
-          <span className="block truncate text-xs text-muted-foreground">
-            @{profile?.chill_handle} · ton nom public
+          <span className="block text-sm text-muted-foreground">
+            Ton profil @{profile?.chill_handle}. On voit ton nom.
           </span>
         </span>
-        {active === "chill" ? <span className="text-[11px] uppercase tracking-wider text-ember">actif</span> : null}
+        {active === "chill" ? <span className="text-xs uppercase tracking-wider text-ember">actif</span> : null}
       </button>
 
       <button
@@ -59,11 +59,11 @@ export default function IdentitySheet({ open, onOpenChange }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-heading text-sm font-semibold">Mesquin</span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {profile?.mesquin_alias || "Bois_XXXXX"} · ton masque de la session
+          <span className="block text-sm text-muted-foreground">
+            Anonyme, sous le pseudo {profile?.mesquin_alias || "Bois_XXXXX"}.
           </span>
         </span>
-        {active === "mesquin" ? <span className="text-[11px] uppercase tracking-wider text-mist">actif</span> : null}
+        {active === "mesquin" ? <span className="text-xs uppercase tracking-wider text-mist">actif</span> : null}
       </button>
 
       <button
@@ -73,7 +73,7 @@ export default function IdentitySheet({ open, onOpenChange }) {
         className="flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-secondary"
       >
         <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} strokeWidth={1.75} />
-        Renouveler mon pseudo maintenant
+        Changer de pseudo Mesquin
       </button>
 
       <p className="text-xs leading-relaxed text-muted-foreground">

@@ -19,12 +19,12 @@ function CommentNode({ comment, depth, all, onReply, onReport, mentions }) {
           <div className="flex items-center gap-2">
             {comment.author_kind === "chill" && mentions.includes(comment.author_handle) ? <BucheBadge title="Personne taguée : droit de réponse" /> : null}
             <span className="truncate text-xs font-semibold">{identity.name}</span>
-            <span className="truncate text-[11px] text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground">
               {comment.author_kind === "mesquin" ? comment.author_handle : `@${comment.author_handle}`}
             </span>
           </div>
           <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{comment.body}</p>
-          <div className="mt-1 flex items-center gap-3 text-[11px] text-muted-foreground">
+          <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
             {depth < 3 ? (
               <button type="button" onClick={() => onReply(comment)} className="hover:text-foreground">
                 Répondre

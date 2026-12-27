@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { Bookmark, Flame, MessageSquare, MoreHorizontal, Repeat2, Trash2, UserPlus } from "lucide-react";
+import { Bookmark, Flame, MessageSquare, MoreHorizontal, Share2, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -16,7 +16,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { KIND_LABELS, KIND_STYLES, REACTIONS } from "@/lib/constants";
 import { deletePost, react, toggleFavorite as toggleFavoriteFn, toggleFollow, untagMe } from "@/lib/fn/posts";
-import ShareLinkButton from "@/components/ShareLinkButton";
 import { haptic } from "@/lib/appFeel";
 import { useIdentity } from "@/lib/useIdentity";
 import { useQueryClient } from "@tanstack/react-query";
@@ -38,7 +37,7 @@ function BoxPostCard({ post, mine = false }) {
             @{post.author_handle} · {formatDistanceToNow(new Date(post.created_date), { addSuffix: true, locale: fr })}
           </p>
         </div>
-        <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${KIND_STYLES.boite}`}>{KIND_LABELS.boite}</span>
+        <span className={`rounded-full border px-2 py-0.5 text-xs uppercase tracking-wider ${KIND_STYLES.boite}`}>{KIND_LABELS.boite}</span>
       </header>
       <Link to="/b/$slug/m/$messageId" params={{ slug: box.slug, messageId: box.message_id }} className="mt-3 block rounded-xl border border-border bg-secondary/30 p-3">
         <span className="block text-xs text-muted-foreground">
@@ -119,6 +118,7 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
       const result = await toggleFollow({ data: { handle: post.author_handle } });
       queryClient.invalidateQueries({ queryKey: ["counts"] });
       queryClient.invalidateQueries({ queryKey: ["feed"] });
+      queryClient.invalidateQueries({ queryKey: ["follows"] });
       toast.success(result.following ? `Tu suis @${post.author_handle}.` : `Tu ne suis plus @${post.author_handle}.`);
     } catch (error) {
       toast.error(error?.message || "Abonnement impossible.");
@@ -150,7 +150,7 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
   const timeAgo = formatDistanceToNow(new Date(post.created_date), { addSuffix: true, locale: fr });
 
   return (
-    <article className="border-b border-border px-4 py-4 sm:rounded-2xl sm:border sm:bg-card/50">
+    <article className="border-b border-border px-4 py-4 sm:px-2">
       <header className="flex items-start gap-3">
         <PersonaAvatar identity={identity} />
         <div className="min-w-0 flex-1">
@@ -160,11 +160,11 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
             <span className="truncate text-xs text-muted-foreground">
               {post.author_kind === "mesquin" ? post.author_handle : `@${post.author_handle}`}
             </span>
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${KIND_STYLES[post.kind] || KIND_STYLES.discussion}`}>
-              {KIND_LABELS[post.kind] || post.kind}
-            </span>
+            {["confession", "ragot", "poll", "question"].includes(post.kind) ? (
+              <span className={`rounded-full border px-2 py-0.5 text-xs ${KIND_STYLES[post.kind]}`}>{KIND_LABELS[post.kind]}</span>
+            ) : null}
             {post.kind === "ragot" ? (
-              <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">
+              <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs uppercase tracking-wider text-amber-300">
                 non vérifié
               </span>
             ) : null}
@@ -176,13 +176,13 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" aria-label="Options" className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
+            <button type="button" aria-label="Options" className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-secondary">
               <MoreHorizontal className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={toggleFavorite}>
-              <Bookmark className="mr-2 h-4 w-4" /> Favori
+              <Bookmark className="mr-2 h-4 w-4" /> Ajouter / retirer des favoris
             </DropdownMenuItem>
             {post.author_kind === "chill" && !mine ? (
               <DropdownMenuItem onClick={follow}>
@@ -258,7 +258,7 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
           <PopoverTrigger asChild>
             <button
               type="button"
-              className={`flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm transition-colors hover:bg-secondary ${
+              className={`flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm transition-colors hover:bg-secondary ${
                 reaction ? "text-ember" : "text-muted-foreground"
               }`}
             >
@@ -286,7 +286,7 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 border-t border-border px-2 pt-1.5 text-[10px] leading-snug text-muted-foreground">
+            <p className="mt-1.5 border-t border-border px-2 pt-1.5 text-xs leading-snug text-muted-foreground">
               Une seule réaction par compte, quel que soit ton masque. Touche la même pour la retirer.
             </p>
           </PopoverContent>
@@ -295,7 +295,7 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
         <Link
           to="/p/$postId"
           params={{ postId: post.id }}
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-secondary"
+          className="flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-secondary"
         >
           <MessageSquare className="h-4 w-4" strokeWidth={1.75} />
           {post.comment_count || 0}
@@ -304,12 +304,11 @@ function StandardPostCard({ post, myReaction = null, myVote = null, mine = false
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-secondary"
+          className="flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-secondary"
         >
-          <Repeat2 className="h-4 w-4" strokeWidth={1.75} />
-          {post.share_count || 0}
+          <Share2 className="h-4 w-4" strokeWidth={1.75} />
+          Partager{post.share_count ? ` · ${post.share_count}` : ""}
         </button>
-        <ShareLinkButton type="post" id={post.id} kind={post.kind} label="" className="ml-auto border-0 px-2" />
       </footer>
 
       <ReportDialog

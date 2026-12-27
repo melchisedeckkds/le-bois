@@ -61,14 +61,14 @@ export default function ExternalShare({ type, id, kind }) {
             type="button"
             disabled={mutation.isPending}
             onClick={() => open(item.k)}
-            className="flex flex-col items-center gap-1 rounded-xl border border-border bg-secondary/40 py-2.5 text-[11px] text-muted-foreground active:scale-95 disabled:opacity-60"
+            className="flex flex-col items-center gap-1 rounded-xl border border-border bg-secondary/40 py-2.5 text-xs text-muted-foreground active:scale-95 disabled:opacity-60"
           >
             <item.icon className="h-5 w-5 text-foreground" strokeWidth={1.75} />
             {item.label}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">
+      <p className="mt-2 text-xs text-muted-foreground">
         L’aperçu ne montre jamais ton nom ni ton masque. Confessions et ragots n’affichent aucun texte.
       </p>
     </div>
