@@ -3,6 +3,11 @@ import { Toaster as Sonner } from "sonner";
 const Toaster = (props) => (
   <Sonner
     theme="system"
+    // En haut : les confirmations ne doivent jamais recouvrir la barre de navigation.
+    position="top-center"
+    offset={72}
+    mobileOffset={{ top: 72 }}
+    duration={3000}
     className="toaster group"
     toastOptions={{
       classNames: {

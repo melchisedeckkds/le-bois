@@ -24,7 +24,7 @@ export function BottomSheet({ open, onOpenChange, title, children, footer }) {
             <DialogPrimitive.Title className="font-heading text-lg font-semibold">{title}</DialogPrimitive.Title>
             <DialogPrimitive.Close
               aria-label="Fermer"
-              className="grid h-10 w-10 place-items-center rounded-lg text-muted-foreground active:bg-secondary"
+              className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground active:bg-secondary"
             >
               <X className="h-5 w-5" />
             </DialogPrimitive.Close>
