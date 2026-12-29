@@ -38,7 +38,7 @@ select check_name, valeur, attendu,
        case when ok then 'OK' else '⚠ À CORRIGER' end as statut
 from (
   select 'Fonctions public.bois_* présentes' as check_name,
-         count(*)::text as valeur, '82' as attendu, count(*) = 82 as ok
+         count(*)::text as valeur, '90' as attendu, count(*) = 90 as ok
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'bois\_%'
   union all
