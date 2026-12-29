@@ -10,7 +10,7 @@ import OfflineBanner from "@/components/OfflineBanner";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import { unreadCount } from "@/lib/fn/notifications";
 import { unreadMessages } from "@/lib/fn/messages";
-import PushCard from "@/components/PushCard";
+import NotifBridge from "@/components/NotifBridge";
 import { setAppBadge, syncPush } from "@/lib/push";
 import { useLiveUpdates } from "@/lib/live";
 import { activeIdentity, applyTheme } from "@/lib/session";
@@ -76,18 +76,10 @@ export default function AppShell() {
     setAppBadge((unread || 0) + (unreadMsgs || 0));
   }, [unread, unreadMsgs]);
 
-  // Appareil déjà autorisé : on le réenregistre à chaque ouverture ; un clic sur une notification ouvre la bonne page
+  // Appareil déjà autorisé : on le réenregistre à chaque ouverture
   useEffect(() => {
-    if (!profile) return undefined;
-    syncPush();
-    const onMessage = (event) => {
-      if (event.data?.type === "open-url" && typeof event.data.url === "string" && event.data.url.startsWith("/")) {
-        navigate({ to: event.data.url });
-      }
-    };
-    navigator.serviceWorker?.addEventListener("message", onMessage);
-    return () => navigator.serviceWorker?.removeEventListener("message", onMessage);
-  }, [profile, navigate]);
+    if (profile) syncPush();
+  }, [profile]);
 
   return (
     <div className="min-h-[100dvh] bg-background">
@@ -201,6 +193,7 @@ export default function AppShell() {
 
       <IdentitySheet open={identityOpen} onOpenChange={setIdentityOpen} />
       <PublishCenter />
+      {profile ? <NotifBridge /> : null}
     </div>
   );
 }
