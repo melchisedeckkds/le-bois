@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
+import AdminNotifications from "@/components/AdminNotifications";
 import EmptyState from "@/components/EmptyState";
 import { adminOverview, adminProfileAction, adminResolveReport, adminTrace } from "@/lib/fn/admin";
 import { REPORT_REASONS } from "@/lib/constants";
@@ -166,6 +167,8 @@ function ModerationPage() {
               <EmptyState icon={ShieldAlert} title="Aucun signalement ouvert" description="Le bois est calme aujourd’hui." />
             )}
           </section>
+
+          <AdminNotifications />
 
           {(data?.suspended || []).length ? (
             <section>

@@ -188,6 +188,9 @@ function SettingsPage() {
         </section>
 
         <PushCard />
+        <Link to="/moi/notifications" className="flex min-h-12 items-center justify-between rounded-2xl border border-border bg-card/50 px-4 text-sm font-medium">
+          Réglages des notifications <span aria-hidden>→</span>
+        </Link>
 
         <section className="rounded-2xl border border-border bg-card/50 p-4">
           <h2 className="font-heading text-sm font-semibold">Apparence</h2>
