@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:db": "node supabase/tests/run.mjs && node supabase/tests/boites.mjs",
+    "test:db": "node supabase/tests/run.mjs && node supabase/tests/notifications.mjs && node supabase/tests/boites.mjs",
+    "test:push": "node supabase/functions/send-push/test.mjs",
     "test:worker": "node worker/test.mjs",
     "purge:media": "node scripts/purge-orphan-media.mjs",
     "icons": "node scripts/generate-icons.mjs"
