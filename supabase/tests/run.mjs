@@ -744,12 +744,19 @@ await db.exec(`
   create table public.test_push_log (items jsonb);
   create or replace function coffre.push_send(items jsonb) returns void language sql as
     $$ insert into public.test_push_log select items where jsonb_typeof(items) = 'array' and jsonb_array_length(items) > 0 $$;
+  create or replace function coffre.push_ready() returns boolean language sql as $$ select true $$;
 `);
 const pushed = async () => (await db.query(`select items from public.test_push_log order by ctid`)).rows.flatMap((r) => r.items);
-const clearPush = () => db.exec(`delete from public.test_push_log`);
+// on repart aussi d'une file vide : le regroupement du moteur est testé à part (notifications.mjs)
+const clearPush = () => db.exec(`delete from public.test_push_log; delete from coffre.push_outbox; delete from coffre.presence`);
 const ep = (name) => `https://push.example/${name}`;
 const keys = { p256dh: "B" + "x".repeat(86), auth: "y".repeat(22) };
-const sub = async (uid, name) => { await as(uid); return call("bois_push_subscribe", { endpoint: ep(name), ...keys, ua: "test" }); };
+// aperçu complet et sans heures silencieuses : ces tests vérifient QUI est prévenu et AVEC QUOI
+const sub = async (uid, name) => {
+  await as(uid);
+  await call("bois_notif_save", { preview: "full", quiet_on: false });
+  return call("bois_push_subscribe", { endpoint: ep(name), ...keys, ua: "test" });
+};
 
 const ua = await mkUser("wa@test"), ub = await mkUser("wb@test"), uc = await mkUser("wc@test"),
       ue = await mkUser("we@test"), ud = await mkUser("wd@test");
@@ -813,7 +820,7 @@ await test("nouveau message : les autres membres sont prévenus (jamais l'auteur
   const by = (name) => items.find((i) => i.endpoint === ep(name));
   ok(!by("alice"), "l'auteur n'est pas prévenu");
   eq(by("bob").payload.title, "Salon test"); eq(by("bob").payload.body, "@lia : Salut tout le monde");
-  eq(by("bob").payload.url, `/coins/${grp}`);
+  eq(by("bob").payload.url.split("?")[0], `/coins/${grp}`);
   eq(by("carl").payload.body, "Nouveau message", "membre Mesquin : écran verrouillé neutre");
   ok(!JSON.stringify(by("carl")).includes("Salon test") && !JSON.stringify(by("carl")).includes("Salut"));
 });
@@ -942,7 +949,7 @@ await test("message direct : push au destinataire actif, coches « lu », citati
   eq(d1.reply, null);
   let items = await pushed();
   const toCarl = items.find((i) => i.endpoint === ep("carl"));
-  ok(toCarl && toCarl.payload.title === "@bao" && toCarl.payload.url === `/coins/messages/${dmc}`);
+  ok(toCarl && toCarl.payload.title === "@bao" && toCarl.payload.url.startsWith(`/coins/messages/${dmc}?nt=`));
   await as(uc);
   eq((await call("bois_list_coins")).conversations.find((c) => c.id === dmc).unread >= 1, true);
   const before = (await call("bois_chat_open", { conversationId: dmc })).otherReadAt;
@@ -976,7 +983,7 @@ await test("notifications de l'application : le contenu sous masque Mesquin n'ap
   const items = await pushed();
   const a = items.find((i) => i.endpoint === ep("alice"));
   ok(a, "alice est prévenue");
-  eq(a.payload.body, "Nouvelle notification"); eq(a.payload.url, "/notifications");
+  eq(a.payload.body, "Nouvelle notification"); eq(a.payload.url.split("?")[0], "/notifications");
 });
 
 console.log("\nLikes : une seule réaction par compte");
