@@ -37,7 +37,8 @@ export function Turnstile({ action, onToken, resetKey = 0 }) {
       widget = window.turnstile.render(box.current, {
         sitekey: TURNSTILE_SITE_KEY,
         action,
-        appearance: "interaction-only",
+        appearance: "always",
+        size: "flexible",
         language: "fr",
         theme: "auto",
         callback: (token) => { setProblem(""); onToken(token); },

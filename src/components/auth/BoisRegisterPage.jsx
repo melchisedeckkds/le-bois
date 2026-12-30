@@ -7,7 +7,7 @@ import { Turnstile } from "@/components/auth/Turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { boisAuth, passwordHint } from "@/lib/boisAuth";
+import { boisAuth, passwordHint, TURNSTILE_SITE_KEY } from "@/lib/boisAuth";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { sessionMarker } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -173,7 +173,7 @@ export function BoisRegisterPage() {
             <span>J’ai 18 ans ou plus et j’accepte les conditions d’utilisation et la politique de confidentialité (version 1). Je comprends que l’anonymat n’est jamais absolu.</span>
           </label>
           <Turnstile action="signup" onToken={onToken} resetKey={round} />
-          <SubmitButton busy={busy} busyLabel="Création du compte…">Entrer dans le bois</SubmitButton>
+          <SubmitButton busy={busy} busyLabel="Création du compte…" disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !captcha)}>Entrer dans le bois</SubmitButton>
           <button type="button" onClick={() => go("password")} className="w-full text-sm text-muted-foreground">Retour</button>
         </form>
       )}
