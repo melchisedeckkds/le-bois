@@ -12,7 +12,8 @@
     "test:push": "node supabase/functions/send-push/test.mjs",
     "test:worker": "node worker/test.mjs",
     "purge:media": "node scripts/purge-orphan-media.mjs",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "test:auth": "node supabase/tests/identite.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.6",
