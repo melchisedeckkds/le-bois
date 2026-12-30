@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/AuthContext";
+import { IdentitySecurity } from "@/components/security/IdentitySecurity";
+import { BOIS_IDENTITY, isTechnicalEmail } from "@/lib/boisAuth";
 
 export const Route = createFileRoute("/_authed/moi/securite")({
   component: SecurityPage,
@@ -68,7 +70,7 @@ function SecurityPage() {
   };
 
   const changePassword = async () => {
-    if (password.length < 8) return toast.error("8 caractères minimum.");
+    if (password.length < 10) return toast.error("10 caractères minimum.");
     setBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
@@ -93,12 +95,13 @@ function SecurityPage() {
       </header>
 
       <div className="mx-4 space-y-3 sm:mx-2">
+        {BOIS_IDENTITY && <IdentitySecurity />}
         <section className="rounded-2xl border border-border bg-card/50 p-4">
           <h2 className="flex items-center gap-2 font-heading text-sm font-semibold">
             <ShieldCheck className="h-4 w-4 text-ember" /> Double authentification (application)
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Compte : {user?.email}. Avec la double authentification, un code de ton application (Google Authenticator,
+            {user?.email && !isTechnicalEmail(user.email) ? `Compte : ${user.email}. ` : ""}Avec la double authentification, un code de ton application (Google Authenticator,
             Aegis, 2FAS…) est demandé à chaque connexion. Elle est vérifiée par le serveur, pas seulement par l’écran.
           </p>
           {factor ? (
@@ -126,15 +129,17 @@ function SecurityPage() {
           )}
         </section>
 
+        {!BOIS_IDENTITY && (
         <section className="rounded-2xl border border-border bg-card/50 p-4">
           <h2 className="font-heading text-sm font-semibold">Changer le mot de passe</h2>
-          <Input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe (8 caractères min.)"
+          <Input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe (10 caractères min.)"
             value={password} onChange={(e) => setPassword(e.target.value)} className="mt-3 h-11" />
           <button type="button" disabled={busy || !password} onClick={changePassword}
             className="mt-2 h-11 w-full rounded-xl border border-border text-sm font-medium hover:bg-secondary disabled:opacity-50">
             Modifier
           </button>
         </section>
+        )}
       </div>
     </div>
   );

@@ -15,6 +15,8 @@ import {
 import { deleteMyAccount, exportMyData } from "@/lib/fn/identity";
 import { exportBoxData } from "@/lib/fn/boxes";
 import { useAuth } from "@/lib/AuthContext";
+import { rpc } from "@/lib/api";
+import { BOIS_IDENTITY } from "@/lib/boisAuth";
 
 export const Route = createFileRoute("/_authed/moi/confidentialite")({
   component: PrivacyPage,
@@ -30,6 +32,10 @@ function PrivacyPage() {
     setBusy(true);
     try {
       const payload = { ...(await exportMyData({ data: {} })), boites_a_bois: await exportBoxData() };
+      if (BOIS_IDENTITY) {
+        const s = await rpc("bois_account_status");
+        payload.connexion = { identifiant: s.loginId, adresse_de_secours: s.email, activite_de_securite: s.events };
+      }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -80,6 +86,7 @@ function PrivacyPage() {
           <p className="mt-3 text-xs text-muted-foreground">
             Aucun numéro de téléphone, aucune adresse et aucune pièce d’identité ne sont demandés.
           </p>
+          <a href="/identite" className="mt-2 inline-block text-xs text-primary underline">Le détail de ce qui est gardé, et combien de temps</a>
         </section>
 
         <button
