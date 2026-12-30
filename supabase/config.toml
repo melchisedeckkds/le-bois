@@ -1,0 +1,6 @@
+# Fonctions Edge de LE BOIS : toutes deux vérifient elles-mêmes les appels.
+[functions.bois-auth]
+verify_jwt = false
+
+[functions.send-push]
+verify_jwt = false

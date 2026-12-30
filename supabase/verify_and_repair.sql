@@ -38,7 +38,7 @@ select check_name, valeur, attendu,
        case when ok then 'OK' else '⚠ À CORRIGER' end as statut
 from (
   select 'Fonctions public.bois_* présentes' as check_name,
-         count(*)::text as valeur, '90' as attendu, count(*) = 90 as ok
+         count(*)::text as valeur, '95' as attendu, count(*) = 95 as ok
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'bois\_%'
   union all
@@ -48,6 +48,12 @@ from (
          count(*) filter (where not has_function_privilege('authenticated', p.oid, 'execute')) = 0
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'bois\_%'
+  union all
+  select 'authsvc_* (réservées au serveur) exécutables par le navigateur (doit être 0)',
+         count(*)::text, '0', count(*) = 0
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'authsvc\_%'
+     and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
   union all
   select 'bois_* exécutables par « anon » (doit être 11 : partage + Boîtes à bois)',
          count(*) filter (where has_function_privilege('anon', p.oid, 'execute'))::text, '11',
