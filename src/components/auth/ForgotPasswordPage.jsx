@@ -1,5 +1,6 @@
 import { Mail, KeyRound, CheckCircle2 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { Turnstile } from "@/components/auth/Turnstile";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthLink, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,10 @@ export function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [captcha, setCaptcha] = useState("");
+  const [round, setRound] = useState(0);
+  const onToken = useCallback((t) => setCaptcha(t), []);
+
   async function submit(e) {
     e.preventDefault();
     setError("");
@@ -22,6 +27,7 @@ export function ForgotPasswordPage() {
     try {
       const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/reset-password`,
+        ...(captcha ? { captchaToken: captcha } : {}),
       });
       if (err) throw err;
       setSent(true);
@@ -29,6 +35,7 @@ export function ForgotPasswordPage() {
       setError(authMessage(err, "Envoi impossible pour le moment."));
     } finally {
       setBusy(false);
+      setRound((n) => n + 1);
     }
   }
 
@@ -56,6 +63,7 @@ export function ForgotPasswordPage() {
               value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" />
           </div>
         </div>
+        <Turnstile action="recover" onToken={onToken} resetKey={round} />
         <SubmitButton busy={busy} busyLabel="Envoi…">Envoyer le lien</SubmitButton>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">

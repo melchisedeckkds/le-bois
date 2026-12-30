@@ -3,6 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, SubmitButton } from "@/components/auth/parts";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { BOIS_IDENTITY, boisAuth } from "@/lib/boisAuth";
 import { supabase } from "@/lib/supabase";
 
 /** Seconde étape de connexion : code de l'application d'authentification (TOTP). */
@@ -20,6 +21,19 @@ export function MfaChallenge({ returnTo = "/bois" }) {
       else setFactorId(totp.id);
     });
   }, []);
+
+  // téléphone perdu : un code de secours retire le TOTP (il faut déjà être passé par le mot de passe)
+  async function lostPhone() {
+    const backup = window.prompt("Entre un de tes codes de secours. La double authentification sera retirée ; réactive-la ensuite.");
+    if (!backup) return;
+    try {
+      await boisAuth("mfa_reset", { code: backup });
+      await supabase.auth.refreshSession();
+      window.location.href = "/moi/securite";
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -56,6 +70,11 @@ export function MfaChallenge({ returnTo = "/bois" }) {
         <SubmitButton busy={busy} busyLabel="Vérification…" disabled={busy || code.length < 6 || !factorId}>
           Vérifier mon code
         </SubmitButton>
+        {BOIS_IDENTITY && (
+          <button type="button" onClick={lostPhone} className="mt-4 w-full text-center text-sm text-muted-foreground underline">
+            Téléphone perdu ? Utiliser un code de secours
+          </button>
+        )}
         <button
           type="button"
           onClick={async () => { await supabase.auth.signOut(); window.location.href = "/login"; }}

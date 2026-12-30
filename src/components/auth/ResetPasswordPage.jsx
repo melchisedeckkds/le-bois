@@ -31,7 +31,7 @@ export function ResetPasswordPage() {
   async function submit(e) {
     e.preventDefault();
     setError("");
-    if (password.length < 8) return setError("Le mot de passe doit faire au moins 8 caractères.");
+    if (password.length < 10) return setError("Le mot de passe doit faire au moins 10 caractères.");
     if (password !== confirm) return setError("Les deux mots de passe ne sont pas identiques.");
     setBusy(true);
     try {
@@ -61,7 +61,7 @@ export function ResetPasswordPage() {
         <div className="space-y-2">
           <Label htmlFor="new-password">Nouveau mot de passe</Label>
           <Input id="new-password" type="password" autoComplete="new-password" autoFocus value={password}
-            onChange={(e) => setPassword(e.target.value)} className="h-12" placeholder="8 caractères minimum" />
+            onChange={(e) => setPassword(e.target.value)} className="h-12" placeholder="10 caractères minimum" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="new-confirm">Confirme le mot de passe</Label>
