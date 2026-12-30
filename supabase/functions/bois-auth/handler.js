@@ -117,7 +117,8 @@ export function createHandler({ env, fetch: http = fetch, background = (p) => p,
 
   const forwarded = (ctx) => ({
     ...(ctx.ip && secretKey.startsWith("sb_secret_") ? { "Sb-Forwarded-For": ctx.ip } : {}),
-    ...(ctx.agent ? { "User-Agent": ctx.agent } : {}),
+    // Supabase répond 401 à une clé sb_secret_ accompagnée d’un User-Agent de navigateur : on ne le relaie pas
+    ...(ctx.agent && !secretKey.startsWith("sb_secret_") ? { "User-Agent": ctx.agent } : {}),
   });
 
   async function passwordGrant(email, password, ctx) {
