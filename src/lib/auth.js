@@ -17,7 +17,10 @@ export const authQuery = queryOptions({
       return { user: { ...base, role: me?.role || "user" }, needsMfa: false };
     } catch (error) {
       if (error?.code === "MFA_REQUIRED") return { user: base, needsMfa: true };
-      if (error?.code === "UNAUTHORIZED") return { user: null, needsMfa: false };
+      if (error?.code === "UNAUTHORIZED") {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {}); // session révoquée : on nettoie l'appareil
+        return { user: null, needsMfa: false };
+      }
       throw error;
     }
   },
