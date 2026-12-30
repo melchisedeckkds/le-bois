@@ -5,7 +5,9 @@ import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-route
 import { useQuery } from "@tanstack/react-query";
 import { Bell, Compass, Home, MessageCircle, Plus, Search, User } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
+import IdentityBanner from "@/components/IdentityBanner";
 import IdentitySheet from "@/components/IdentitySheet";
+import { BOIS_IDENTITY } from "@/lib/boisAuth";
 import OfflineBanner from "@/components/OfflineBanner";
 import PersonaAvatar from "@/components/PersonaAvatar";
 import { unreadCount } from "@/lib/fn/notifications";
@@ -153,6 +155,7 @@ export default function AppShell() {
 
         <main className="min-w-0 flex-1 pb-28 lg:pb-12">
           <div className="mx-auto w-full max-w-2xl">
+            {BOIS_IDENTITY && profile && pathname !== "/moi/securite" ? <IdentityBanner /> : null}
             <Outlet />
           </div>
         </main>
