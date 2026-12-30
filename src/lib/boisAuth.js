@@ -16,6 +16,8 @@ export async function boisAuth(action, data = {}) {
   try { body = await error.context.json(); } catch { /* pas de réponse : réseau */ }
   const e = new ApiError(body?.message || "Connexion impossible. Vérifie ton réseau et réessaie.", body?.code || "NETWORK");
   e.suggestions = body?.suggestions || [];
+  e.requestId = body?.requestId || "";
+  if (e.code === "SERVER" && e.requestId) e.message += ` (réf. ${e.requestId.slice(0, 8)})`;
   throw e;
 }
 
